@@ -290,6 +290,17 @@ larger change with its own authorization.
 
 ### C3.2 — Remove
 
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] `$Target` is the mailbox recorded at C1, matched by `ExchangeGuid`, not by name
+> - [ ] C2's backup row exists in `backup-verification.csv`, and the person who opened it signed it
+> - [ ] C3.1 found the licence assigned **directly**, not by a group
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* No dry-run exists for licence removal, and it starts the mailbox's path to deletion. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
+
 `[WRITE — NO -WhatIf]` Graph licensing does not support `-WhatIf`.
 
 ```powershell
@@ -332,6 +343,16 @@ re-applied it. Return to C3.1.
 ---
 
 ## Phase C4 — Soft-delete
+
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] All five boxes below are ticked, with evidence, not from memory
+> - [ ] The identity in the command is the `ExchangeGuid` from C1, not a display name or address
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* After the retention window, nobody can recover this mailbox. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
 
 `[DESTRUCTIVE — recoverable only within the retention window]`
 
@@ -394,6 +415,17 @@ take effect. Do **not** re-run it — establish what happened first.
 ---
 
 ## Phase C5 — Purge (only when the identity must be reusable)
+
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] Something genuinely needs the identity back. If not, **don't purge**
+> - [ ] The soft-deleted mailbox's GUID matches C1's record
+> - [ ] The change authorization names this purge explicitly
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* There is no recovery from a purge, by anyone, including Microsoft. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
 
 `[DESTRUCTIVE — no recovery, none, by anyone]`
 

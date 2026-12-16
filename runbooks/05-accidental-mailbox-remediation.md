@@ -219,6 +219,17 @@ person.
 
 ### R5.1 — Remove the license
 
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] `$TargetUpn` is the **accidental** mailbox as recorded in the R2 verdict, matched by `ExchangeGuid` and item count
+> - [ ] R4 verified the rescue: the PST was opened and counted
+> - [ ] The licence is assigned directly, not by a group (the check below)
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* With two look-alike mailboxes, the wrong one is a single typo away. Clearing the real one loses the user's live mail. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
+
 `[READ]` Check the assignment source first
 ([L3](../reference/licensing.md#l3--group-based-licensing-does-not-release-at-the-user-level)):
 
@@ -318,6 +329,17 @@ acceptable.
 
 **STOP and get the choice authorized** — option A is irreversible, and the
 authorization must name the person accepting the loss of the merge source.
+
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] `$MergeSourceGuid` is the soft-deleted **accidental** mailbox, not the user's real one
+> - [ ] R4's PST verification is complete, because after this the PST is the only copy
+> - [ ] The written authorization for option A exists and names who accepts the loss
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* This purge is permanent and destroys the R8 merge source. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
 
 `[WRITE — NO RECOVERY]` Option A, if authorized:
 

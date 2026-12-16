@@ -243,6 +243,18 @@ Completed **during and after** the change, by the person who ran it.
 matches the plan exactly, on a change that did not, is worse than no record —
 it is a record that will be believed.
 
+### Two-person checks
+
+One row per step marked `[TWO-PERSON]` in the runbook. The checker fills in
+their own row **before** the command runs, after reading the target and the
+command on screen. A row filled in afterwards doesn't count.
+
+| Runbook step | Target (GUID) | Checked by | Time (UTC) | Initials |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+
 ### Post-change sign-off
 
 | Name | Role | Date | Signature |

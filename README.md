@@ -83,6 +83,7 @@ Before any tenant-level or destructive change, complete
 | `[WRITE]` | Changes state. Dry-run with `-WhatIf` first where the cmdlet supports it |
 | `[WRITE — NO -WhatIf]` | Changes state, and the cmdlet has no dry-run. Re-read the target before running |
 | `[DESTRUCTIVE]` | Irreversible, or recoverable only within a fixed window. Needs a verified backup and change authorization |
+| `[TWO-PERSON]` | Don't run alone. A second person checks the target and command before Enter, and initials the change authorization. See [escalation.md](reference/escalation.md#steps-that-need-a-second-person) |
 | **STOP** | Gate. If the condition isn't met, don't continue |
 | *Prevents:* | The real failure this step exists to prevent |
 | `Cross-tenant` / `Hybrid` / `Both` | Which migration type a discovery step applies to |

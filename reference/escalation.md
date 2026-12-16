@@ -70,9 +70,11 @@ destructive step can cost a mailbox.
 
 ## Steps that need a second person
 
-These steps can't be dry-run, or can't be undone. Don't run them alone. The
-second person reads the target and the command **before** you press Enter, and
-signs the change authorization.
+These steps can't be dry-run, or can't be undone. Don't run them alone. In
+runbooks 04 and 05, each one is marked **`[TWO-PERSON]`** with the exact
+checks the second person makes. The second person reads the target and the
+command **before** you press Enter, and initials the
+[change authorization](../templates/change-authorization.md#two-person-checks).
 
 | Runbook step | Why it needs two people |
 |---|---|
