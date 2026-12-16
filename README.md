@@ -51,7 +51,9 @@ don't match yours.
 | Verify each mailbox | [Post-migration verification](templates/post-migration-verification.md) | [Post-migration verification](templates/post-migration-verification.md) |
 | Decommission source | [04 Deactivation & clear](runbooks/04-mailbox-deactivation-and-clear.md) | [04 Deactivation & clear](runbooks/04-mailbox-deactivation-and-clear.md) |
 
-**When something goes wrong:**
+**When something goes wrong,** start with **[reference/escalation.md](reference/escalation.md)**:
+when to stop, what to capture, who to call, and which steps never run without
+a second person.
 
 | Situation | Runbook |
 |---|---|
@@ -67,7 +69,7 @@ Before any tenant-level or destructive change, complete
 
 1. **Read before you act.** Every decision cites the command whose output drives it.
 2. **Stop-points are not suggestions.** If a STOP condition fires, the runbook's
-   assumptions are false. Escalate; don't improvise.
+   assumptions are false. Escalate per [escalation.md](reference/escalation.md); don't improvise.
 3. **Nothing is done until it's read back.** Every create, convert or move ends
    with a read of the result.
 4. **Nothing destructive without a backup you've opened.** "The job said done"
@@ -91,6 +93,7 @@ Every command block gives: what it does → the command → what a pass looks li
 
 ## Reference
 
+- [reference/escalation.md](reference/escalation.md): when to stop, who to call, opening a Microsoft case
 - [reference/licensing.md](reference/licensing.md): every licensing prerequisite in one place. Licensing blocks migrations in non-obvious ways
 - [reference/failure-catalog.md](reference/failure-catalog.md): known failure modes, each mapped to the step that prevents it
 

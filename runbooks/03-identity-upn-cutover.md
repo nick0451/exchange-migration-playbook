@@ -8,6 +8,7 @@ in the place that is actually authoritative.**
 | **Applies to** | Cross-tenant and hybrid; any rename, domain change, or post-merger identity alignment |
 | **Prerequisite** | [Discovery D2 and D3 complete](../discovery/00-discovery-checklist.md) — you must know each object's write authority |
 | **Licensing** | None directly, but see [L3](../reference/licensing.md#l3--group-based-licensing-does-not-release-at-the-user-level) if group membership drives licensing |
+| **Second person** | Required for the irreversible steps. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person) |
 | **Out of scope** | DNS, MX, autodiscover records — client-specific by design |
 
 ---

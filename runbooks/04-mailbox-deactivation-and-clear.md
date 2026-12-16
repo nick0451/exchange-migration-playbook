@@ -8,6 +8,7 @@ with the backup verified before anything irreversible.**
 | **Applies to** | Source-tenant cleanup after migration; stale mailbox removal; accidental mailbox clearing (called from [runbook 05](05-accidental-mailbox-remediation.md)) |
 | **Prerequisite** | Object triaged per [know-your-objects.md](../discovery/know-your-objects.md), with a recorded verdict |
 | **Prerequisite** | Signed [change authorization](../templates/change-authorization.md) |
+| **Second person** | Required for the irreversible steps. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person) |
 | **Licensing** | [L2](../reference/licensing.md#l2--a-mailbox-stays-alive-while-it-is-licensed), [L3](../reference/licensing.md#l3--group-based-licensing-does-not-release-at-the-user-level), [L4](../reference/licensing.md#l4--preserve-or-destroy-the-fork-that-licensing-decides) |
 
 ---

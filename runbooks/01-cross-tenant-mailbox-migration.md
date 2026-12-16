@@ -9,6 +9,7 @@ cross-tenant mailbox migration.**
 | **Prerequisite** | [Discovery complete](../discovery/00-discovery-checklist.md), all D11 rows ticked |
 | **Prerequisite** | Two prefixed EXO sessions per [connecting.md → C2](../reference/connecting.md#c2--the-two-tenant-problem) |
 | **Licensing** | [L1](../reference/licensing.md#l1--cross-tenant-mailbox-migration-license), [L6](../reference/licensing.md#l6--provisioning-latency-is-not-failure), [L7](../reference/licensing.md#l7--entitlements-that-are-easy-to-miss) |
+| **Second person** | Required for the irreversible steps. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person) |
 | **Out of scope** | Mail routing, connectors, DNS, DMARC — client-specific by design |
 
 > **Feature parameters change.** Cross-tenant mailbox migration has evolved

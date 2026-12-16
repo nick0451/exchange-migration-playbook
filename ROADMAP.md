@@ -49,7 +49,8 @@ current Microsoft documentation*.
       error (HTML-4); evidence filenames no longer depend on the prefix (part of HTML-8)
 - [x] A step marked Done with nothing pasted exports as "Done — no evidence recorded" (REV-3)
 - [x] Hybrid Send-As read via `Get-ADPermission`. `Get-RecipientPermission` doesn't exist on-prem
-- [ ] First public push
+- [x] First public push
+- [x] Escalation page: when to stop, what to capture, who to call, steps that need a second person
 
 ## Next — discovery output that can't be misread
 

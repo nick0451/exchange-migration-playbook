@@ -9,6 +9,7 @@ configuration.**
 | **Prerequisite** | [Discovery complete](../discovery/00-discovery-checklist.md), all D11 rows ticked |
 | **Prerequisite** | On-prem + EXO sessions per [connecting.md → C2, C5](../reference/connecting.md) |
 | **Licensing** | [L6](../reference/licensing.md#l6--provisioning-latency-is-not-failure), [L7](../reference/licensing.md#l7--entitlements-that-are-easy-to-miss) |
+| **Second person** | Required for the irreversible steps. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person) |
 | **Out of scope** | Connectors, transport rules, MX/DNS, DMARC — client-specific by design |
 
 ---
