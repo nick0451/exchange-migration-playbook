@@ -1,0 +1,16 @@
+#!/bin/sh
+# Pre-commit: the anonymity gate. Blocks the commit unless it passes.
+# Enabled by tools/Install-Hooks.ps1 (sets core.hooksPath to tools/hooks).
+# Do not bypass with --no-verify. If the gate is wrong, fix the gate.
+
+# Scans the working tree, staged or not: a file not yet staged is still one
+# 'git add .' away from publication.
+root=$(git rev-parse --show-toplevel)
+if command -v pwsh >/dev/null 2>&1; then ps=pwsh; else ps=powershell; fi
+"$ps" -NoProfile -ExecutionPolicy Bypass -File "$root/tools/Test-Anonymity.ps1"
+status=$?
+if [ $status -ne 0 ]; then
+    echo "BLOCKED: anonymity gate failed (exit $status). Nothing was committed."
+    exit 1
+fi
+exit 0

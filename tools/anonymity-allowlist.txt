@@ -1,0 +1,12 @@
+# Values that look identifying but are public and safe. One per line.
+# Add a value here only if it is a vendor-published constant - never a value
+# copied from a client tenant. Say what it is.
+
+# Microsoft licence SKU IDs (public, identical in every tenant)
+c7df2760-2c81-4ef7-b578-5b5392b571df
+6fd2c87f-b296-42f0-b197-1e91e994b900
+05e9a617-0261-4cee-bb44-138d3ef5d965
+4b9405b0-7788-4568-add1-99614e613b69
+
+# Version numbers that look like IPv4 addresses
+2.8.5.201

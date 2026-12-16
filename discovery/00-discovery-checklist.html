@@ -1,0 +1,1349 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discovery Checklist</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#1a1d21; --muted:#5c6570; --line:#d8dde3;
+    --accent:#2f6feb; --ok:#1a7f43; --warn:#8a5a00; --warnbg:#fff8e6; --stop:#b3261e;
+    --stopbg:#fdeceb; --code:#f0f2f5; --chip:#eceff3; --hole:#b3261e; --holebg:#fdeceb;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171a; --panel:#1b1f23; --ink:#e6e9ec; --muted:#9aa4af; --line:#2c3238;
+      --accent:#6fa0ff; --ok:#5dd08a; --warn:#e8b65c; --warnbg:#2a2316; --stop:#ff8a80;
+      --stopbg:#2d1a18; --code:#111417; --chip:#242a30; --hole:#ffb4a8; --holebg:#3a211d;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171a; --panel:#1b1f23; --ink:#e6e9ec; --muted:#9aa4af; --line:#2c3238;
+    --accent:#6fa0ff; --ok:#5dd08a; --warn:#e8b65c; --warnbg:#2a2316; --stop:#ff8a80;
+    --stopbg:#2d1a18; --code:#111417; --chip:#242a30; --hole:#ffb4a8; --holebg:#3a211d;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  code,pre,textarea.out{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);
+    border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:-.01em}
+  .grow{flex:1 1 auto}
+  .bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden;min-width:120px;flex:1 1 160px;max-width:300px}
+  .bar>i{display:block;height:100%;background:var(--accent);width:0%;transition:width .2s}
+  .count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
+  .varwarn{font-size:12px;color:var(--hole);background:var(--holebg);border:1px solid var(--hole);
+    border-radius:99px;padding:2px 10px;cursor:pointer;white-space:nowrap}
+
+  button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);
+    border-radius:7px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.4;cursor:default}
+
+  .wrap{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 54px)}
+  nav{border-right:1px solid var(--line);background:var(--panel);padding:10px 8px;overflow-y:auto;
+    max-height:calc(100vh - 54px);position:sticky;top:54px}
+  nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    padding:12px 8px 4px;font-weight:650}
+  nav a{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;
+    text-decoration:none;color:inherit;cursor:pointer;font-size:13px}
+  nav a:hover{background:var(--chip)}
+  nav a.on{background:var(--chip);font-weight:620}
+  .dot{width:8px;height:8px;border-radius:99px;background:var(--line);flex:none}
+  .dot.done{background:var(--ok)} .dot.flag{background:var(--stop)} .dot.skip{background:var(--warn)}
+  .sid{color:var(--muted);font-variant-numeric:tabular-nums;min-width:32px;font-size:12px}
+  nav a.na{opacity:.45} nav a.na .ttl{text-decoration:line-through}
+  .tag{margin-left:auto;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;flex:none}
+  .applies{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin:0 0 12px;color:var(--muted)}
+  .nabox{background:var(--warnbg);border:1px solid var(--warn);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+  select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+
+  main{padding:22px 24px 80px;max-width:880px}
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr}
+    nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+    main{padding:16px}
+  }
+
+  .eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:650}
+  h2{font-size:21px;margin:4px 0 6px;letter-spacing:-.015em}
+  .intent{color:var(--muted);margin:0 0 18px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+  .card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:-4px 0 10px}
+
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+    overflow-x:auto;margin:0;white-space:pre;font-size:12.5px}
+  .cmd{margin:10px 0}
+  .cmd .lbl{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .cmd .lbl button{padding:2px 8px;font-size:11px;border-radius:5px}
+  .hole{background:var(--holebg);color:var(--hole);border-radius:3px;padding:0 3px;font-weight:600}
+  .where{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+    border-radius:99px;padding:2px 8px;border:1px solid;white-space:nowrap;flex:none}
+  .w-exo{color:var(--accent);border-color:var(--accent);background:transparent}
+  .w-op{color:var(--warn);border-color:var(--warn);background:var(--warnbg)}
+  .w-sync{color:var(--ok);border-color:var(--ok);background:transparent}
+  .steploc{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}
+
+  .stop{background:var(--stopbg);border:1px solid var(--stop);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .stop b{color:var(--stop)}
+  .stop label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px;cursor:pointer}
+  .pass{background:var(--warnbg);border:1px solid var(--warn);border-radius:8px;padding:10px 12px}
+  .prevents{color:var(--muted);font-style:italic;font-size:13px;margin-top:10px}
+
+  label.fld{display:block;margin:10px 0}
+  label.fld span.l{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  label.fld span.tok{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--accent)}
+  input[type=text],textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:8px 10px;font:inherit}
+  textarea.out{min-height:130px;resize:vertical;font-size:12.5px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+  textarea.note{min-height:64px;resize:vertical}
+  textarea.doms{min-height:72px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  label.chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:13px}
+
+  .marks{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+  .marks button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nav2{display:flex;gap:10px;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+
+  .banner{background:var(--warnbg);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;
+    margin:0 0 16px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  a.ref{color:var(--accent)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Discovery Checklist</h1>
+  <div class="bar"><i id="bar"></i></div>
+  <span class="count" id="count">0 / 0</span>
+  <span class="varwarn" id="varwarn" hidden>variables unset</span>
+  <span class="grow"></span>
+  <button class="ghost" id="theme" title="Toggle theme">◐</button>
+  <button class="ghost" id="clear">Clear</button>
+  <button class="primary" id="export">Export notes</button>
+</header>
+
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script id="data" type="application/json">
+{
+  "vars": [
+    {
+      "k": "MTYPE",
+      "l": "Migration type. Decides which steps apply, and which side each per-mailbox read runs on",
+      "ph": "<migration-type>",
+      "def": "",
+      "opts": [
+        [
+          "",
+          "— choose —"
+        ],
+        [
+          "cross",
+          "Cross-tenant (tenant to tenant)"
+        ],
+        [
+          "hybrid",
+          "Hybrid (on-prem Exchange to Exchange Online)"
+        ]
+      ]
+    },
+    {
+      "k": "EVID",
+      "l": "Evidence folder — WORKSTATION, for EXO and Graph output",
+      "ph": "<workstation-evidence-folder>",
+      "def": "$HOME\\Documents\\migration-evidence\\{{STAMP}}"
+    },
+    {
+      "k": "EVIDOP",
+      "l": "Evidence folder — ON-PREM SERVER, for EMS output. Most orgs have a standard work folder on servers; use it.",
+      "ph": "<onprem-evidence-folder>",
+      "def": "C:\\migration-evidence\\{{STAMP}}"
+    },
+    {
+      "k": "SCRIPTS",
+      "l": "Folder holding the discovery scripts",
+      "ph": "<scripts-folder>",
+      "def": ".\\scripts"
+    },
+    {
+      "k": "SRC",
+      "l": "Source session prefix. Cross-tenant: the source tenant's EXO prefix (Src). Hybrid: on-prem EMS, normally BLANK. Leave blank if you connected without -Prefix",
+      "ph": "<src>",
+      "def": "Src",
+      "allowEmpty": true,
+      "hyDef": "",
+      "xtDef": "Src"
+    },
+    {
+      "k": "TGT",
+      "l": "Target session prefix. Cross-tenant: the target tenant's EXO prefix (Tgt). Hybrid: your Exchange Online session. Blank if you connected without -Prefix, Cloud if you used -Prefix Cloud",
+      "ph": "<tgt>",
+      "def": "Tgt",
+      "allowEmpty": true,
+      "hyDef": "",
+      "xtDef": "Tgt"
+    },
+    {
+      "k": "TDD",
+      "l": "Target delivery domain — the one ending in .mail.onmicrosoft.com, NOT your primary domain. Read it: Get-AcceptedDomain | Where-Object { $_.DomainName -like '*.mail.onmicrosoft.com' }",
+      "ph": "<tenant>.mail.onmicrosoft.com",
+      "def": ""
+    },
+    {
+      "k": "TDOM",
+      "l": "Target primary SMTP domain",
+      "ph": "<target-domain>",
+      "def": ""
+    },
+    {
+      "k": "MBX",
+      "l": "A mailbox to sample for the folder-tree capture (D5). Hybrid: it must be a mailbox ON-PREM. A cloud mail user returns nothing",
+      "ph": "<mailbox>",
+      "def": ""
+    }
+  ],
+  "steps": [
+    {
+      "id": "S0",
+      "group": "Setup",
+      "title": "Setup and prerequisites",
+      "intent": "Choose the migration type first. Steps that don't apply to it are dimmed, and per-mailbox reads switch to the side the mailboxes are actually on. Then fill in the variables. Every later command is rewritten with your values, so you copy and run rather than copy and edit. Anything still unset shows as a red placeholder.\n\nEvidence has TWO homes because the work happens on two machines: EXO and Graph from your workstation, EMS on the Exchange server. Every command is badged with where it runs, and picks up the matching folder.\n\nScope, sign-off authority, domain disposition and mail path are fixed at CONTRACT STAGE. Confirm they exist below. Don't re-gather them here.",
+      "varform": true,
+      "cmds": [
+        {
+          "l": "Create the evidence folder — run on your workstation",
+          "c": "$Evidence = '{{EVID}}'; New-Item -ItemType Directory -Path $Evidence -Force | Out-Null; $Evidence"
+        },
+        {
+          "w": "onprem",
+          "l": "Create the evidence folder — run on the Exchange server",
+          "c": "$Evidence = '{{EVID}}'; New-Item -ItemType Directory -Path $Evidence -Force | Out-Null; $Evidence"
+        }
+      ],
+      "pass": "A path is echoed on each machine. Scripts write into whichever folder matches where they ran.",
+      "stops": [
+        "The in-scope list is 'everyone' or unknown. You can't verify a move you can't enumerate.",
+        "Nobody is named to sign off identity changes. A federated application may key on the old UPN, and a batch change then locks users out of it. D3b finds those applications.",
+        "Any other prerequisite above is missing. Send it back to whoever owns the contract stage. Don't fill the gap from discovery.",
+        "You are on a client server or a machine that is not yours and the evidence path points at a personal profile. Use a location the client has agreed to.",
+        "The two folders are on different machines and nothing collects them together at the end. On-prem CSVs are part of the same record — copy them back before you close the engagement, or the evidence is split across a server that gets decommissioned."
+      ],
+      "capture": false,
+      "applies": "both",
+      "checks": [
+        "The list of mailboxes in scope exists. A list, not a count",
+        "A named person signs off identity/UPN changes, in writing",
+        "Someone is named to accept risk for tenant-level changes",
+        "Post-cutover disposition of every source domain is recorded (move / park / retire, with date)",
+        "Who holds any third-party mail gateway login is known, and the login has been tested",
+        "Who controls public DNS for every domain in scope is known"
+      ]
+    },
+    {
+      "id": "D-1",
+      "group": "Setup",
+      "title": "Session identity",
+      "intent": "Prove which tenant each window is actually in, before anything else. Run in every window, and again after any Connect- or Disconnect-.",
+      "cmds": [
+        {
+          "l": "EXO connections in this window",
+          "c": "Get-ConnectionInformation | Format-Table ConnectionId, UserPrincipalName, TenantId, State -AutoSize"
+        },
+        {
+          "l": "Which org is this really",
+          "c": "Get-AcceptedDomain | Format-Table DomainName, DomainType, Default -AutoSize"
+        },
+        {
+          "w": "onprem",
+          "l": "On-prem EMS: servers",
+          "c": "Get-ExchangeServer | Format-Table Name, ServerRole, AdminDisplayVersion -AutoSize"
+        },
+        {
+          "w": "onprem",
+          "l": "On-prem EMS: hybrid state (not Get-OrganizationConfig)",
+          "c": "Get-HybridConfiguration | Format-List Domains, ExternalIPAddresses, OnPremisesSmartHost, Features"
+        }
+      ],
+      "pass": "The default accepted domain is the client you think it is, and TenantId matches the tenant named at contract stage. DomainType recorded per accepted domain. Hybrid: Features from Get-HybridConfiguration recorded. If MoveMailbox is missing, confirm with whoever ran the Hybrid Configuration Wizard before runbook 02.",
+      "stops": [
+        "An EMS window also has Connect-ExchangeOnline loaded UNPREFIXED. EXO cmdlets shadow the on-prem ones. Prevent it: connect with -Prefix Cloud (EXO is a reserved prefix).",
+        "Connect-MgGraph fails with an app-disabled error. Some tenants disable Microsoft Graph Command Line Tools as hardening. D4 and D6 then run from the admin centre — decide now, not on cutover night."
+      ],
+      "prevents": "Read-only output taken from the wrong client's tenant; an EMS window silently shadowed by EXO.",
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D1",
+      "group": "Inventory",
+      "title": "Recipient inventory, both sides",
+      "intent": "Baseline both sides. The gap between this and what the client believes they have IS the project. Compare by OBJECT CLASS, not by total. On a hybrid before any move, the cloud holds MailUser objects for people whose mailboxes are on-prem, so 'N mailboxes on-prem, M in the cloud' compares two different things.",
+      "cmds": [
+        {
+          "l": "Source",
+          "wh": "onprem",
+          "c": "& '{{SCRIPTS}}\\Get-RecipientInventory.ps1' -Prefix '{{SRC}}' -Label Src -OutputPath '{{EVID}}'"
+        },
+        {
+          "l": "Target",
+          "c": "& '{{SCRIPTS}}\\Get-RecipientInventory.ps1' -Prefix '{{TGT}}' -Label Tgt -OutputPath '{{EVID}}'"
+        },
+        {
+          "l": "Reconcile by object class (run where both CSVs are; copy the on-prem one back first on a hybrid)",
+          "c": "foreach ($side in 'Src','Tgt') { \"--- $side\"; Import-Csv \"{{EVID}}\\recipients-$side.csv\" | Group-Object RecipientTypeDetails | Sort-Object Count -Descending | Format-Table Count, Name -AutoSize }"
+        }
+      ],
+      "pass": "Two CSVs, and a per-class count for each side that you can explain, class by class.",
+      "stops": [
+        "Either count differs materially from what the client stated. Find out what the gap is before designing anything."
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D1a",
+      "group": "Inventory",
+      "title": "Collision check",
+      "intent": "Cross-tenant: find identities present on BOTH sides. It only catches shared-domain collisions, so D1b covers the per-person case. Hybrid: the opposite. Matches are healthy, because synced objects SHOULD match. The finding is source objects with NO cloud object; those can't move until they sync.",
+      "cmds": [
+        {
+          "l": "Matches across sides",
+          "only": "cross",
+          "c": "$src = Import-Csv '{{EVID}}\\recipients-Src.csv'; $tgt = Import-Csv '{{EVID}}\\recipients-Tgt.csv'; Compare-Object $src $tgt -Property PrimarySmtpAddress -IncludeEqual -ExcludeDifferent | Select-Object PrimarySmtpAddress | Export-Csv '{{EVID}}\\collisions.csv' -NoTypeInformation; \"Collisions: {0}\" -f @(Import-Csv '{{EVID}}\\collisions.csv').Count"
+        },
+        {
+          "l": "Source objects with no cloud object (system objects filtered out)",
+          "only": "hybrid",
+          "c": "$src = Import-Csv '{{EVID}}\\recipients-Src.csv'; $tgt = Import-Csv '{{EVID}}\\recipients-Tgt.csv'; Compare-Object $src $tgt -Property PrimarySmtpAddress | Where-Object SideIndicator -eq '<=' | ForEach-Object { $a = $_.PrimarySmtpAddress; $src | Where-Object PrimarySmtpAddress -eq $a } | Where-Object { $_.RecipientTypeDetails -notmatch 'PublicFolder|Arbitration|Discovery|SystemMailbox|Monitoring|AuditLog|AuxAudit' } | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails | Format-Table -AutoSize"
+        }
+      ],
+      "pass": "Cross-tenant: a number you can explain, every collision accounted for. Hybrid: nothing returned, or every unmatched object explained.",
+      "stops": [
+        "Any collision resolves to a UserMailbox in the target that nobody intended. That is an accidental mailbox before the migration has started.",
+        "Any person resolves to more than one mailbox-bearing object in either tenant. One person, one ExchangeGuid.",
+        "Hybrid: a user mailbox, linked mailbox or group has no cloud object and nobody knows why it isn't syncing."
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D1b",
+      "group": "Inventory",
+      "title": "Staged MEU audit",
+      "intent": "The step no validator does for you. Batch validation checks the target is a MailUser and that X500s are present. It does NOT check the ExchangeGuid belongs to the same human. Two users once held each other's GUID — validation complained about an unrelated missing X500, and 'add whatever X500 the error names' would have delivered each mailbox into the other person's account.",
+      "cmds": [
+        {
+          "l": "Join per person and flag",
+          "c": "& '{{SCRIPTS}}\\Compare-StagedIdentity.ps1' -OutputPath '{{EVID}}' -SourcePrefix '{{SRC}}' -TargetPrefix '{{TGT}}' -TargetDomain '{{TDOM}}'"
+        },
+        {
+          "l": "If display names are not unique",
+          "c": "& '{{SCRIPTS}}\\Compare-StagedIdentity.ps1' -OutputPath '{{EVID}}' -SourcePrefix '{{SRC}}' -TargetPrefix '{{TGT}}' -MappingCsv '{{EVID}}\\people.csv'"
+        },
+        {
+          "l": "Show only the flagged rows",
+          "c": "Import-Csv '{{EVID}}\\staged-identity-audit.csv' | Where-Object { $_.Flags -ne 'OK' } | Format-Table Person, SourceSmtp, TargetSmtp, Flags -AutoSize -Wrap"
+        }
+      ],
+      "pass": "Every row Flags = OK, or every flag explained and assigned.",
+      "stops": [
+        "Any GUID-MISMATCH or GUID-FOREIGN. Correct from a fresh source Get-Mailbox read, in writing, BEFORE any X500 is touched.",
+        "Any DUPLICATE-DISPLAYNAME. The join key is ambiguous so no other flag on that row can be trusted — supply -MappingCsv.",
+        "Never resolve a validation error by adding the value it names until the GUID is proven to be the right person's."
+      ],
+      "checks": [
+        "Every source mailbox is in the source org's MailboxMigration scope group for the org relationship",
+        "Every row of the migration CSV resolves to the staged MailUser in the target — verified per row, not assumed",
+        "Target is not dir-synced; or if it is, MEUs were created in the TARGET's on-prem AD and synced by the TARGET's own Entra Connect"
+      ],
+      "prevents": "Swapped-mailbox delivery; the hidden-X500 batch failure; the scope-group silent exclusion.",
+      "capture": true,
+      "applies": "cross"
+    },
+    {
+      "id": "D1c",
+      "group": "Inventory",
+      "title": "Everything that is not a user mailbox",
+      "intent": "The mailbox inventory stops at mailboxes. Half the post-cutover tickets came from things that are not.",
+      "cmds": [
+        {
+          "l": "Distribution groups",
+          "c": "Get-{{SRC}}DistributionGroup -ResultSize Unlimited | Select-Object DisplayName, PrimarySmtpAddress, GroupType, ManagedBy, MemberJoinRestriction | Export-Csv '{{EVID}}\\distribution-groups.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "DG membership",
+          "c": "Get-{{SRC}}DistributionGroup -ResultSize Unlimited | ForEach-Object { $g = $_; Get-{{SRC}}DistributionGroupMember -Identity $_.Identity -ResultSize Unlimited | Select-Object @{n='Group';e={$g.PrimarySmtpAddress}}, PrimarySmtpAddress, RecipientTypeDetails } | Export-Csv '{{EVID}}\\dg-members.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Dynamic DGs (do not migrate — rebuilt by hand)",
+          "c": "Get-{{SRC}}DynamicDistributionGroup -ResultSize Unlimited | Select-Object DisplayName, PrimarySmtpAddress, RecipientFilter | Export-Csv '{{EVID}}\\dynamic-dgs.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Mail contacts",
+          "c": "Get-{{SRC}}MailContact -ResultSize Unlimited | Select-Object DisplayName, PrimarySmtpAddress, ExternalEmailAddress | Export-Csv '{{EVID}}\\mail-contacts.csv' -NoTypeInformation",
+          "wh": "onprem"
+        }
+      ],
+      "pass": "Four CSVs, and an owner for each DG that is not obviously orphaned. Count groups by type: name every MailNonUniversalGroup. These sync but can't be managed from Exchange Online until Set-Group -Universal is run on-prem. In the cloud, GroupMailbox objects are Microsoft 365 Groups, not public folders. They're scope in their own right.",
+      "stops": [
+        "Any DG, contact or non-user recipient in the TARGET already carries an SMTP address a source mailbox also has. On-prem that is a NonUniqueRecipientException at delivery and it bounces for unrelated recipients on the same envelope."
+      ],
+      "capture": true,
+      "applies": "both",
+      "prevents": "'The distribution groups were never exported'; duplicate proxyAddresses; non-universal groups found after cutover."
+    },
+    {
+      "id": "D2",
+      "group": "Identity",
+      "title": "Directory sync status",
+      "intent": "Decides WHERE the write has to happen for every identity change in the project. Get it right and runbook 03 is mechanical. The Graph read shows the cloud's view of the last sync. It doesn't show whether the sync server is healthy or the objects you care about are in its scope. The sync-server commands below do; skip them only if no tenant in scope syncs from on-prem.",
+      "cmds": [
+        {
+          "l": "Sync state and per-user write authority",
+          "c": "& '{{SCRIPTS}}\\Get-DirSyncStatus.ps1' -OutputPath '{{EVID}}'"
+        },
+        {
+          "w": "sync",
+          "l": "Sync server: scheduler",
+          "c": "Get-ADSyncScheduler | Format-List SyncCycleEnabled, NextSyncCycleStartTimeInUTC, CurrentlyEffectiveSyncCycleInterval"
+        },
+        {
+          "w": "sync",
+          "l": "Sync server: connector run status",
+          "c": "Get-ADSyncConnectorRunStatus"
+        }
+      ],
+      "pass": "Tenant sync enablement, last sync time, and a per-user breakdown of cloud-only vs synced. Sync server: scheduler enabled, connectors running. Also check Synchronization Service Manager > Operations for export errors and whether in-scope OUs are in sync scope.",
+      "stops": [
+        "Last directory sync more than 3 hours old on a tenant that is supposed to be syncing. Every read after this may be stale.",
+        "Objects in scope are a mix of synced and cloud-only and nobody can tell you why.",
+        "Your account is not in ADSyncAdmins. The cmdlets fail in a way that looks like a service problem; it is a permissions problem.",
+        "The in-scope OU is not in sync scope, or objects carry adminDescription starting with 'User_' — the default filter rule drops them silently.",
+        "A third-party directory or mailbox sync tool is still running against the source. Name it, name who owns it, schedule its shutdown."
+      ],
+      "capture": true,
+      "applies": "both",
+      "prevents": "Every UPN change silently reverting at the next sync; the ADSyncAdmins false alarm; the never-syncing OU; a third-party sync tool overwriting objects after cutover."
+    },
+    {
+      "id": "D2b",
+      "group": "Identity",
+      "title": "Soft-match posture",
+      "intent": "Determines whether New-RemoteMailbox for an existing cloud mailbox soft-matches on SMTP or requires an ImmutableId hard match.",
+      "cmds": [
+        {
+          "l": "Needs OnPremDirectorySynchronization.Read.All",
+          "c": "Get-MgDirectoryOnPremiseSynchronization | Select-Object -ExpandProperty Features | Format-List BlockSoftMatchEnabled, BlockCloudObjectTakeoverThroughHardMatchEnabled"
+        }
+      ],
+      "pass": "Both values read and recorded.",
+      "stops": [
+        "The value is unknown when a mailbox move is scheduled. With BlockSoftMatchEnabled set, the match silently fails to occur and you get a duplicate cloud object rather than a linked one.",
+        "Access error — the OnPremDirectorySynchronization.Read.All Graph scope is missing. It is not in the default discovery set."
+      ],
+      "capture": true,
+      "applies": "hybrid"
+    },
+    {
+      "id": "D2c",
+      "group": "Identity",
+      "title": "Licensing keyed on synced attributes",
+      "intent": "In Entra: every dynamic group that assigns licences, with its rule.",
+      "pass": "No rule keys on an attribute the migration changes.",
+      "stops": [
+        "A rule keys on msExchRecipientTypeDetails, extensionAttribute*, or UPN suffix. Converting a mailbox to RemoteMailbox changes an attribute; the user falls out of the licensing group at the next delta sync, Exchange Online drops the licence, and Outlook stops. Pin the licence directly for the duration, or fix the rule first."
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D3",
+      "group": "Identity",
+      "title": "UPN and proxy address inventory",
+      "intent": "UPN and primary SMTP are two values needing two writes. Count the mismatches now. Hybrid: run on-prem. Exchange Online holds only the synced mirror. Mailboxes AND mail users are in scope; Exchange system objects are excluded by default.",
+      "cmds": [
+        {
+          "l": "Inventory",
+          "wh": "onprem",
+          "c": "& '{{SCRIPTS}}\\Get-UpnInventory.ps1' -Prefix '{{SRC}}' -Label Src -OutputPath '{{EVID}}' -TargetDeliveryDomain '{{TDD}}'"
+        },
+        {
+          "l": "Multi-primary objects (invalid. Need Set-ADUser -Replace on-prem)",
+          "wh": "onprem",
+          "c": "Import-Csv '{{EVID}}\\upn-inventory-Src.csv' | Where-Object { [int]$_.PrimarySmtpCount -ne 1 } | Select-Object DisplayName, PrimarySmtpAddress, PrimarySmtpCount, EmailAddresses | Format-Table -AutoSize"
+        },
+        {
+          "l": "Missing routing address",
+          "wh": "onprem",
+          "c": "Import-Csv '{{EVID}}\\upn-inventory-Src.csv' | Where-Object { $_.EmailAddresses -notmatch [regex]::Escape('{{TDD}}') } | Select-Object DisplayName, UserPrincipalName, PrimarySmtpAddress | Tee-Object -Variable missing | Export-Csv '{{EVID}}\\missing-routing-address.csv' -NoTypeInformation; \"Missing routing address: {0}\" -f @($missing).Count"
+        }
+      ],
+      "pass": "Multi-primary query returns nothing. Missing routing address is 0 for a hybrid move.",
+      "stops": [
+        "Missing routing address is non-zero and the move is hybrid. Those mailboxes will move and then fail to complete, or complete and stop receiving mail. Fix the email address policy first.",
+        "PrimarySmtpCount is not 1 on any object. Exchange refuses to edit these through Set-Mailbox.",
+        "The mailbox count is tiny against D1's recipient count ('0 of 2' when D1 counted well over a hundred). You're reading the wrong side of a hybrid, not passing.",
+        "Missing routing address passes on 100% of objects first time. Check that TDD ends in .mail.onmicrosoft.com. The primary domain passes vacuously."
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D3a",
+      "group": "Identity",
+      "title": "RemoteRoutingAddress audit",
+      "intent": "Hybrid, for users who ALREADY moved. If RRA points at the wrong tenant or a stale alias, on-prem hands mail to the internet connector instead of the hybrid one and the gateway rejects it as a non-customer.",
+      "cmds": [
+        {
+          "w": "onprem",
+          "l": "Audit (on-prem EMS)",
+          "c": "Get-RemoteMailbox -ResultSize Unlimited | Select-Object DisplayName, PrimarySmtpAddress, RemoteRoutingAddress, @{n='RRAOnTargetDomain';e={ if ($_.RemoteRoutingAddress) { \"$($_.RemoteRoutingAddress)\" -like '*@{{TDD}}' } else { $false } }}, @{n='HasMatchingProxy';e={ if (-not $_.RemoteRoutingAddress) { $false } else { $rra = \"$($_.RemoteRoutingAddress)\" -replace '^(?i)smtp:',''; ($_.EmailAddresses | ForEach-Object { \"$_\" -replace '^(?i)smtp:','' }) -contains $rra } }} | Export-Csv '{{EVID}}\\remote-routing-audit.csv' -NoTypeInformation"
+        },
+        {
+          "w": "onprem",
+          "l": "Show only the bad rows",
+          "c": "Import-Csv '{{EVID}}\\remote-routing-audit.csv' | Where-Object { $_.RRAOnTargetDomain -ne 'True' -or $_.HasMatchingProxy -ne 'True' } | Format-Table DisplayName, PrimarySmtpAddress, RemoteRoutingAddress -AutoSize"
+        }
+      ],
+      "pass": "Empty second output.",
+      "stops": [
+        "Any row prints. Presents as 'some users don't get mail' days after everyone declared the migration done. Watch for alias drift too — that is what HasMatchingProxy catches."
+      ],
+      "capture": true,
+      "applies": "hybrid"
+    },
+    {
+      "id": "D3b",
+      "group": "Identity",
+      "title": "What else keys on the UPN",
+      "intent": "A UPN change is an identity change for every federated application. Apps that identify users BY UPN stop recognising them. This is portal work in the Entra admin centre (Global Reader is enough). The claim configuration isn't reliably readable from PowerShell. Full procedure: section D3b of the Markdown checklist.",
+      "pass": "Every application from the sign-in logs has a row, a Name ID source and a named owner.",
+      "stops": [
+        "The answer is 'nothing uses the UPN' and nobody has opened the Single sign-on blade to check. That's an assumption, not a finding.",
+        "A UPN-sensitive application is identified and no UPN change plan has been agreed with its owner."
+      ],
+      "capture": true,
+      "applies": "both",
+      "checks": [
+        "D3b.1: Sign-in logs, last 30 days, grouped by application. Exported as sso-apps-in-use.csv. This is the audit scope",
+        "D3b.2: For each app: Enterprise applications > Single sign-on. SAML: the Name ID under Attributes & Claims (user.userprincipalname or user.mail = breaks; user.objectid = safe). Additional claims scanned too",
+        "D3b.3: Non-Entra authentication checked: AD FS relying-party claim rules, third-party IdP/MFA, apps with local accounts keyed on email, certificates with the UPN in the subject/SAN",
+        "D3b.4: Each app owner asked: 'If this user's sign-in name changed, could they still sign in, and would their existing records still be attached?'",
+        "Recorded per app in sso-upn-dependencies.csv: SSO mode, Name ID source, UPN-sensitive Y/N, named owner"
+      ]
+    },
+    {
+      "id": "D4",
+      "group": "Evidence",
+      "title": "Sign-in activity",
+      "intent": "The staleness evidence. BOTH columns matter — interactive alone marks service accounts, delegated shared mailboxes and mobile-only users as dormant.",
+      "cmds": [
+        {
+          "l": "Both columns",
+          "c": "& '{{SCRIPTS}}\\Get-SignInActivity.ps1' -OutputPath '{{EVID}}'"
+        }
+      ],
+      "pass": "Non-null values for at least the users you know are active.",
+      "stops": [
+        "EVERY user returns null. That is a missing prerequisite, not dormancy. Check (1) AuditLog.Read.All in scopes, (2) Entra ID P1/P2 on the tenant, (3) Graph PowerShell not disabled in the tenant.",
+        "You are about to classify a mailbox as unused on interactive sign-in alone."
+      ],
+      "prevents": "Split-brain misidentification — deciding which of two mailboxes is real from a single column.",
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D5",
+      "group": "Evidence",
+      "title": "Mailbox profile baseline",
+      "intent": "THE baseline for every post-migration verification in the project. If you generate nothing else in discovery, generate this. Profile EVERY in-scope mailbox from the side the mailboxes are on. Hybrid: on-prem. In the cloud before a move, this profiles a couple of system objects and looks like a pass.",
+      "cmds": [
+        {
+          "l": "Profile",
+          "wh": "onprem",
+          "c": "& '{{SCRIPTS}}\\Get-MailboxProfile.ps1' -Prefix '{{SRC}}' -Label Src -OutputPath '{{EVID}}' -IncludeFolderCounts"
+        },
+        {
+          "l": "Folder tree, where the tree IS the value",
+          "wh": "onprem",
+          "c": "Get-{{SRC}}MailboxFolderStatistics -Identity '{{MBX}}' -FolderScope All | Select-Object Name, FolderPath, ItemsInFolder | Export-Csv '{{EVID}}\\folder-tree.csv' -NoTypeInformation"
+        },
+        {
+          "l": "Numbers that set the cutover window",
+          "wh": "onprem",
+          "c": "$p = Import-Csv '{{EVID}}\\mailbox-profile-Src.csv'; [pscustomobject]@{ Mailboxes = @($p).Count; TotalGB = [math]::Round(($p.SizeGB | Measure-Object -Sum).Sum, 1); LargestGB = [math]::Round(($p.SizeGB | Measure-Object -Maximum).Maximum, 1); Over50GB = @($p | Where-Object { [double]$_.SizeGB -gt 50 }).Count; WithArchive = @($p | Where-Object { $_.ArchiveGuid -and $_.ArchiveGuid -ne '00000000-0000-0000-0000-000000000000' }).Count; OnHold = @($p | Where-Object { $_.LitigationHoldEnabled -eq 'True' -or $_.InPlaceHolds }).Count }"
+        }
+      ],
+      "pass": "RecipientTypeDetails, ExchangeGuid, ArchiveGuid, ItemCount, TotalItemSize, hold flags and IsDirSynced per mailbox.",
+      "stops": [
+        "The profile's mailbox count is far below D1's count of source user and shared mailboxes. Wrong side or wrong session.",
+        "Any in-scope mailbox has an empty ExchangeGuid — it cannot be staged cross-tenant.",
+        "Mailboxes over 100 GB take far longer than the schedule assumes. Flag them now, sync them early."
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D6",
+      "group": "Evidence",
+      "title": "Licensing readiness",
+      "intent": "The single most common cause of a cutover date moving, and the cheapest to catch early. Procurement is measured in days.",
+      "cmds": [
+        {
+          "l": "SKUs",
+          "c": "Get-MgSubscribedSku | Select-Object SkuPartNumber, SkuId, @{n='Enabled';e={$_.PrepaidUnits.Enabled}}, ConsumedUnits | Sort-Object SkuPartNumber | Export-Csv '{{EVID}}\\skus-target.csv' -NoTypeInformation"
+        },
+        {
+          "l": "Seat arithmetic: free = Enabled - Consumed",
+          "c": "Import-Csv '{{EVID}}\\skus-target.csv' | Select-Object SkuPartNumber, Enabled, ConsumedUnits, @{n='Free';e={[int]$_.Enabled - [int]$_.ConsumedUnits}} | Format-Table -AutoSize"
+        }
+      ],
+      "pass": "For every SKU the move needs: free seats >= mailboxes that will NEWLY need one, written as the two numbers side by side. On a hybrid that's usually every mailbox in scope, because their cloud objects are unlicensed mail users today.",
+      "stops": [
+        "Short on units. Procurement is days.",
+        "In-scope users hold an apps-only SKU with no Exchange entitlement — they look licensed and have no mailbox."
+      ],
+      "checks": [
+        "(Cross-tenant) Migration add-on units >= batch size",
+        "(Cross-tenant) Migration licence assigned to the TARGET MEU, per user, reconciled against D1b's mapping",
+        "No in-scope licence is group-assigned where you will later need to remove it",
+        "No in-scope licence is dynamic-group-assigned on an attribute the migration changes (D2c)",
+        "An archive entitlement wherever archives or holds exist (D10c reads the service plans)",
+        "The person doing the rescue is in eDiscovery Manager AND has run a test export"
+      ],
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D7",
+      "group": "Evidence",
+      "title": "Permissions, delegation and client footprint",
+      "intent": "Cross-mailbox permissions do NOT migrate cross-tenant. On a hybrid they mostly survive, but a delegate and a mailbox split across batches break. Capture all four kinds; a FullAccess-only export leaves three to be rebuilt from complaints. Hybrid: run on-prem, and Send-As comes from AD (Get-RecipientPermission doesn't exist on-prem).",
+      "cmds": [
+        {
+          "l": "Collect mailboxes once",
+          "c": "$mbx = Get-{{SRC}}Mailbox -ResultSize Unlimited",
+          "wh": "onprem"
+        },
+        {
+          "l": "Full Access",
+          "c": "$mbx | ForEach-Object { Get-{{SRC}}MailboxPermission -Identity $_.Identity | Where-Object { -not $_.IsInherited -and $_.User -notlike 'NT AUTHORITY\\*' } } | Select-Object Identity, User, AccessRights | Export-Csv '{{EVID}}\\mailbox-permissions.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Send As",
+          "c": "$mbx | ForEach-Object { Get-{{SRC}}RecipientPermission -Identity $_.Identity | Where-Object { $_.Trustee -notlike 'NT AUTHORITY\\*' } } | Select-Object Identity, Trustee, AccessRights | Export-Csv '{{EVID}}\\sendas-permissions.csv' -NoTypeInformation",
+          "wh": "onprem",
+          "only": "cross"
+        },
+        {
+          "l": "Send As (on-prem: an AD permission)",
+          "only": "hybrid",
+          "w": "onprem",
+          "c": "$mbx | ForEach-Object { Get-ADPermission -Identity $_.DistinguishedName | Where-Object { $_.ExtendedRights -like '*Send-As*' -and -not $_.IsInherited -and $_.User -notlike 'NT AUTHORITY\\*' } } | Select-Object Identity, User, ExtendedRights | Export-Csv '{{EVID}}\\sendas-permissions.csv' -NoTypeInformation"
+        },
+        {
+          "l": "Send on Behalf",
+          "c": "$mbx | Where-Object { $_.GrantSendOnBehalfTo } | Select-Object PrimarySmtpAddress, @{n='SendOnBehalfTo';e={$_.GrantSendOnBehalfTo -join ';'}} | Export-Csv '{{EVID}}\\sendonbehalf.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Calendar (resolves the LOCALIZED folder name first)",
+          "c": "$mbx | ForEach-Object { $m = $_; $cal = (Get-{{SRC}}MailboxFolderStatistics -Identity $m.Identity -FolderScope Calendar | Where-Object { $_.FolderType -eq 'Calendar' } | Select-Object -First 1).Name; if ($cal) { Get-{{SRC}}MailboxFolderPermission -Identity \"$($m.PrimarySmtpAddress):\\$cal\" -ErrorAction SilentlyContinue | Where-Object { $_.User -notlike 'Default' -and $_.User -notlike 'Anonymous' } | Select-Object @{n='Mailbox';e={$m.PrimarySmtpAddress}}, FolderName, User, AccessRights } } | Export-Csv '{{EVID}}\\calendar-permissions.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Mobile devices",
+          "c": "$mbx | ForEach-Object { Get-{{SRC}}MobileDeviceStatistics -Mailbox $_.Identity -ErrorAction SilentlyContinue | Select-Object @{n='Mailbox';e={$_.Identity}}, DeviceModel, DeviceOS, LastSuccessSync, DeviceAccessState } | Export-Csv '{{EVID}}\\mobile-devices.csv' -NoTypeInformation",
+          "wh": "onprem"
+        },
+        {
+          "l": "Target ActiveSync posture (Exchange Online)",
+          "c": "Get-{{TGT}}ActiveSyncOrganizationSettings | Format-List DefaultAccessLevel, AdminMailRecipients"
+        }
+      ],
+      "pass": "Four permission CSVs. Non-empty is normal; shared mailboxes are usually the bulk of it. A device list: devices synced in the last 7 days will need re-enrolment attention.",
+      "stops": [
+        "All four permission CSVs are empty on an organisation with shared mailboxes. That's not 'no delegation', it's the wrong side or session. Compare $mbx.Count with D5.",
+        "Cross-mailbox delegation between a mailbox in scope and one NOT in scope. After the move the two are in different tenants and the delegation breaks.",
+        "A delegate and the shared mailbox they access are in DIFFERENT batches. Keep them together.",
+        "Target DefaultAccessLevel is Quarantine AND AdminMailRecipients is empty. Every re-enrolled phone lands in quarantine with nobody notified, and each one is a ticket where the tech checks ActiveSyncEnabled and misses the device state."
+      ],
+      "prevents": "The half-export; calendar sharing failure; access granted to the wrong person on a name match. The ActiveSync quarantine ticket loop; the 'migrated but Outlook is empty' morning.",
+      "capture": true,
+      "applies": "both",
+      "checks": [
+        "Outlook profile plan recorded (cross-tenant needs a NEW profile; hybrid usually repairs in place)",
+        "Autodiscover authority after cutover: on-prem SCP, any GPO pinning profiles or forcing Cached mode"
+      ]
+    },
+    {
+      "id": "D10a",
+      "group": "Special objects",
+      "title": "Public folders",
+      "intent": "Things that own email addresses and that the mailbox inventory doesn't show. Read user folders and Exchange's own system folders separately. The system ones bury the real ones.",
+      "cmds": [
+        {
+          "w": "onprem",
+          "l": "Org config",
+          "c": "Get-OrganizationConfig | Format-List PublicFoldersEnabled, RemotePublicFolderMailboxes, PublicFolderMailboxesMigrationComplete"
+        },
+        {
+          "w": "onprem",
+          "l": "All folders",
+          "c": "Get-PublicFolder -Identity \"\\\" -Recurse -ResultSize Unlimited | Select-Object Name, ParentPath, MailEnabled, FolderClass | Export-Csv '{{EVID}}\\public-folders.csv' -NoTypeInformation"
+        },
+        {
+          "w": "onprem",
+          "l": "Mail-enabled PFs",
+          "c": "Get-MailPublicFolder -ResultSize Unlimited | Select-Object Name, PrimarySmtpAddress, @{n='Proxies';e={$_.EmailAddresses -join ';'}} | Export-Csv '{{EVID}}\\mail-public-folders.csv' -NoTypeInformation"
+        },
+        {
+          "w": "onprem",
+          "l": "Sizes",
+          "c": "Get-PublicFolderStatistics -ResultSize Unlimited | Select-Object Name, FolderPath, ItemCount, TotalItemSize | Export-Csv '{{EVID}}\\pf-statistics.csv' -NoTypeInformation"
+        },
+        {
+          "w": "onprem",
+          "l": "User mail-enabled folders only (system folders filtered)",
+          "c": "Import-Csv '{{EVID}}\\mail-public-folders.csv' | Where-Object { $_.Name -notmatch '^(OWAScratchPad|schema-root|StoreEvents|SCHEDULE\\+ FREE BUSY|OFFLINE ADDRESS BOOK|Internet Newsgroups|EFORMS REGISTRY|NON_IPM_SUBTREE|Events Root)' } | Format-Table Name, PrimarySmtpAddress -AutoSize"
+        }
+      ],
+      "pass": "Either no public folders, or a list with sizes and a named owner for every mail-enabled one.",
+      "stops": [
+        "A mail-enabled PF owns an address the design assigns to a new cloud shared mailbox or group. The PF keeps the address in AD, mail keeps landing there, and the cloud mailbox sits empty with nobody watching. Mail-disable the PF BEFORE the address moves.",
+        "A folder carries a proxy address in a domain that isn't in Get-AcceptedDomain. An email address policy is stamping a domain the organisation doesn't own, and it may serve real objects too."
+      ],
+      "capture": true,
+      "applies": "hybrid"
+    },
+    {
+      "id": "D10b",
+      "group": "Special objects",
+      "title": "Service, system and catch-all identities",
+      "intent": "From D1 and D1c, every recipient that is not a person. Each needs move / recreate / retire and an owner.",
+      "checks": [
+        "dmarc@, abuse@, postmaster@ and other RFC/role mailboxes",
+        "Scanner / MFP / no-reply senders and the SMTP relay sources that use them",
+        "Vendor alert senders, and address book entries at vendors still pointing at old addresses",
+        "Journal and archive mailboxes",
+        "Any identity used by a third-party sync or backup tool (D2)"
+      ],
+      "pass": "Every row has move / recreate / retire and an owner.",
+      "capture": true,
+      "applies": "both"
+    },
+    {
+      "id": "D10c",
+      "group": "Special objects",
+      "title": "Archives, retention and holds",
+      "intent": "Archive and hold data was captured in D5. Now check that the target licence can hold it. Read the service plans; don't infer them from the product name. Plans that look similar differ on archive entitlement.",
+      "cmds": [
+        {
+          "l": "Exchange service plans per SKU",
+          "c": "Get-MgSubscribedSku | ForEach-Object { $s = $_; $_.ServicePlans | Where-Object { $_.ServicePlanName -like 'EXCHANGE*' } | Select-Object @{n='Sku';e={$s.SkuPartNumber}}, ServicePlanName, ProvisioningStatus } | Format-Table -AutoSize"
+        },
+        {
+          "l": "Retention policies, source",
+          "c": "Get-{{SRC}}RetentionPolicy | Format-Table Name, RetentionPolicyTagLinks -AutoSize",
+          "wh": "onprem"
+        }
+      ],
+      "checks": [
+        "Retention policies on the source that will not exist on the target",
+        "Any mailbox whose only value is historical has a preserve/destroy decision"
+      ],
+      "capture": true,
+      "applies": "both",
+      "pass": "For every SKU in-scope users will hold, you know whether it includes an archive entitlement (Exchange Online Plan 2, or an Exchange Online Archiving plan. Verify the names against Microsoft's current service-plan reference).",
+      "stops": [
+        "D5 shows archives, holds or mailboxes near quota, and the target SKU has no archive entitlement.",
+        "D5 wasn't run against the side the mailboxes are on. The archive risk is unmeasured, which isn't the same as absent."
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var DATA  = JSON.parse(document.getElementById('data').textContent);
+  var STEPS = DATA.steps;
+  var VARS  = DATA.vars;
+  var KEY   = 'discovery-checklist-v2';
+
+  var memOnly = false;
+  var state = { cur:0, byId:{}, scope:{}, vars:{}, stamp:'' };
+
+  function stamp(){
+    var d = new Date(), p = function(n){ return (n<10?'0':'') + n; };
+    return '' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw) state = Object.assign(state, JSON.parse(raw));
+    }catch(e){ memOnly = true; }
+    if(!state.stamp) state.stamp = stamp();
+    VARS.forEach(function(v){
+      if(state.vars[v.k] === undefined){
+        state.vars[v.k] = (v.def || '').replace('{{STAMP}}', state.stamp);
+      }
+    });
+  }
+  function save(){
+    if(memOnly) return;
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ memOnly = true; }
+  }
+  function st(id){
+    if(!state.byId[id]) state.byId[id] = {mark:'', out:'', note:'', stops:{}, checks:{}};
+    return state.byId[id];
+  }
+
+  // --- token substitution --------------------------------------------------
+  // Fills every {{TOKEN}} from the S0 variables. Anything still unset renders
+  // as a visible <placeholder> so an incomplete command LOOKS incomplete
+  // rather than silently running against the wrong thing.
+  // Where a command runs decides which evidence folder it writes to. EXO and
+  // Graph run on the workstation; EMS runs on the Exchange server. {{EVID}}
+  // therefore resolves differently depending on the command's context.
+  var WHERE = {
+    exo:    {label:'workstation · EXO / Graph', cls:'w-exo'},
+    onprem: {label:'on-prem · EMS',             cls:'w-op'},
+    sync:   {label:'sync server',               cls:'w-sync'},
+    local:  {label:'local',                     cls:'w-exo'}
+  };
+  function subst(text, ctx){
+    if(text == null) return '';
+    return text.replace(/\{\{([A-Z]+)\}\}/g, function(m, k){
+      if(k === 'EVID' && ctx === 'onprem') k = 'EVIDOP';
+      var v = state.vars[k];
+      var def = VARS.filter(function(x){ return x.k === k; })[0];
+      if(def && def.allowEmpty && typeof v === 'string' && !v.trim().length) return '';
+      if(v && String(v).trim().length) return v;
+      return def ? def.ph : '<' + k.toLowerCase() + '>';
+    });
+  }
+  function unsetVars(){
+    return VARS.filter(function(v){
+      // An allowEmpty var set to '' is a real value (no prefix), not unset.
+      if(v.allowEmpty && typeof state.vars[v.k] === 'string') return false;
+      return !(state.vars[v.k] && String(state.vars[v.k]).trim().length);
+    });
+  }
+
+  // --- migration type ------------------------------------------------------
+  var APPLIES = { both:'Both', cross:'Cross-tenant', hybrid:'Hybrid' };
+  function mode(){ return state.vars.MTYPE || ''; }
+  function applies(s){ return !mode() || !s.applies || s.applies === 'both' || s.applies === mode(); }
+  function applicable(){ return STEPS.filter(applies); }
+  // Commands shown for this mode, and where each one runs in this mode.
+  function cmdsFor(s){
+    return (s.cmds || []).filter(function(c){ return !c.only || !mode() || c.only === mode(); });
+  }
+  function whereOf(c){ return (mode() === 'hybrid' && c.wh) ? c.wh : (c.w || 'exo'); }
+
+  // --- helpers -------------------------------------------------------------
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  }
+  // Renders a command, highlighting any <placeholder> that is still unfilled.
+  // Builds nodes rather than innerHTML so nothing pasted can be interpreted.
+  function renderCode(text){
+    var code = el('code');
+    var re = /<[a-z0-9.\-]+>/gi, last = 0, m;
+    while((m = re.exec(text)) !== null){
+      if(m.index > last) code.appendChild(document.createTextNode(text.slice(last, m.index)));
+      code.appendChild(el('span','hole', m[0]));
+      last = m.index + m[0].length;
+    }
+    if(last < text.length) code.appendChild(document.createTextNode(text.slice(last)));
+    return code;
+  }
+  function copy(text, btn){
+    function done(){
+      var old = btn.textContent; btn.textContent = 'copied';
+      setTimeout(function(){ btn.textContent = old; }, 1100);
+    }
+    function fallback(){
+      var t = document.createElement('textarea');
+      t.value = text; t.style.position='fixed'; t.style.opacity='0';
+      document.body.appendChild(t); t.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      document.body.removeChild(t);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  function renderBanner(m){
+    var b = el('div','banner');
+    b.appendChild(el('span', null, memOnly
+      ? 'This browser is blocking local storage. The checklist works, but nothing is saved — export before you close the tab.'
+      : 'Saved in this browser only. Nothing is sent anywhere. Client data stays on this machine — clear it when the engagement closes.'));
+    m.appendChild(b);
+  }
+
+  // --- nav -----------------------------------------------------------------
+  function renderNav(){
+    var nav = document.getElementById('nav');
+    nav.innerHTML = '';
+    var group = null;
+    STEPS.forEach(function(s, i){
+      if(s.group !== group){ group = s.group; nav.appendChild(el('div','grp',group)); }
+      var a = el('a', (i === state.cur ? 'on ' : '') + (applies(s) ? '' : 'na'));
+      a.href = 'javascript:void 0';
+      a.appendChild(el('span','dot ' + (st(s.id).mark || '')));
+      a.appendChild(el('span','sid', s.id));
+      a.appendChild(el('span','ttl', s.title));
+      if(s.applies && s.applies !== 'both') a.appendChild(el('span','tag', s.applies === 'cross' ? 'X-tenant' : 'Hybrid'));
+      if(!applies(s)) a.title = 'Does not apply to ' + APPLIES[mode()] + ' migrations';
+      a.addEventListener('click', function(){ go(i); });
+      nav.appendChild(a);
+    });
+    var ap = applicable();
+    var done = ap.filter(function(s){ return st(s.id).mark; }).length;
+    document.getElementById('count').textContent = done + ' / ' + ap.length + (mode() ? '' : ' (choose a migration type in S0)');
+    document.getElementById('bar').style.width = (ap.length ? done / ap.length * 100 : 0) + '%';
+
+    var u = unsetVars(), w = document.getElementById('varwarn');
+    if(u.length){ w.hidden = false; w.textContent = u.length + ' variable' + (u.length>1?'s':'') + ' unset'; }
+    else { w.hidden = true; }
+  }
+
+  // --- step ----------------------------------------------------------------
+  function renderStep(){
+    var s = STEPS[state.cur], d = st(s.id);
+    var m = document.getElementById('main');
+    m.innerHTML = '';
+    renderBanner(m);
+
+    m.appendChild(el('div','eyebrow', s.group + ' · step ' + (state.cur+1) + ' of ' + STEPS.length));
+    m.appendChild(el('h2', null, s.id + ' — ' + s.title));
+    if(s.applies) m.appendChild(el('span','applies', 'Applies to: ' + APPLIES[s.applies]));
+    if(!applies(s)){
+      var nb = el('div','nabox');
+      nb.appendChild(el('div', null, 'This step does not apply to ' + APPLIES[mode()] + ' migrations. Mark it Not applicable and move on. It is shown so you can read why.'));
+      var nab = el('button', null, 'Mark Not applicable and go to next');
+      nab.style.marginTop = '8px';
+      nab.addEventListener('click', function(){ d.mark = 'skip'; save(); go(state.cur + 1); });
+      nb.appendChild(nab);
+      m.appendChild(nb);
+    }
+
+    // Which machine(s) this step touches - answered before you read the commands.
+    if(s.cmds){
+      var ctxs = [];
+      cmdsFor(s).forEach(function(c){
+        var k = whereOf(c);
+        if(ctxs.indexOf(k) === -1) ctxs.push(k);
+      });
+      if(ctxs.length){
+        var lr = el('div','steploc');
+        var lead = el('span','intent', ctxs.length > 1 ? 'Spans two machines:' : 'Run on:');
+        lead.style.cssText = 'margin:0;font-size:12px;align-self:center';
+        lr.appendChild(lead);
+        ctxs.forEach(function(k){
+          var wi = WHERE[k] || WHERE.exo;
+          lr.appendChild(el('span','where ' + wi.cls, wi.label));
+        });
+        m.appendChild(lr);
+      }
+    }
+
+    if(s.intent){
+      s.intent.split('\n\n').forEach(function(para){
+        m.appendChild(el('p','intent', para));
+      });
+    }
+
+    // S0 variable form
+    if(s.varform){
+      var vc = el('div','card');
+      vc.appendChild(el('h3', null, 'Variables'));
+      vc.appendChild(el('p','hint','Used by every later command. Change one and the commands update everywhere.'));
+      VARS.forEach(function(v){
+        var lab = el('label','fld');
+        var sp = el('span','l');
+        sp.appendChild(document.createTextNode(v.l + '  '));
+        sp.appendChild(el('span','tok','{{' + v.k + '}}'));
+        lab.appendChild(sp);
+        var inp;
+        if(v.opts){
+          inp = el('select');
+          v.opts.forEach(function(o){ var op = el('option', null, o[1]); op.value = o[0]; inp.appendChild(op); });
+          inp.value = state.vars[v.k] || '';
+          inp.addEventListener('change', function(){
+            var prev = state.vars[v.k] || '';
+            state.vars[v.k] = inp.value;
+            // Move untouched prefix defaults to the new type's convention.
+            VARS.forEach(function(x){
+              if(!x.allowEmpty) return;
+              var from = prev === 'hybrid' ? x.hyDef : x.xtDef, to = inp.value === 'hybrid' ? x.hyDef : x.xtDef;
+              if(state.vars[x.k] === from || (prev === '' && state.vars[x.k] === x.def)) state.vars[x.k] = to;
+            });
+            save(); renderNav(); renderStep();
+          });
+          lab.appendChild(inp);
+          vc.appendChild(lab);
+          return;
+        }
+        if(v.multi){
+          inp = el('textarea','doms');
+          inp.placeholder = 'contoso.com\nexample.com';
+        } else {
+          inp = el('input'); inp.type = 'text'; inp.placeholder = v.ph;
+        }
+        inp.value = state.vars[v.k] || '';
+        inp.addEventListener('input', function(){
+          state.vars[v.k] = inp.value; save(); renderNav();
+        });
+        lab.appendChild(inp);
+        vc.appendChild(lab);
+      });
+      m.appendChild(vc);
+
+    }
+
+    // Free-text fields (no step uses these at present)
+    if(s.fields){
+      var fc = el('div','card');
+      fc.appendChild(el('h3', null, 'Scope statement'));
+      s.fields.forEach(function(f){
+        var lab = el('label','fld');
+        lab.appendChild(el('span','l', f.l));
+        var inp = el('input'); inp.type='text';
+        inp.value = state.scope[f.k] || '';
+        inp.addEventListener('input', function(){ state.scope[f.k] = inp.value; save(); });
+        lab.appendChild(inp);
+        fc.appendChild(lab);
+      });
+      m.appendChild(fc);
+    }
+
+    // commands
+    if(s.cmds){
+      var cc = el('div','card');
+      cc.appendChild(el('h3', null, 'Commands — read-only'));
+      var anyHole = false;
+      cmdsFor(s).forEach(function(c){
+        var ctx  = whereOf(c);
+        var text = subst(c.c, ctx);
+        if(/<[a-z0-9.\-]+>/i.test(text)) anyHole = true;
+        var box = el('div','cmd');
+        var lb = el('div','lbl');
+        var wi = WHERE[ctx] || WHERE.exo;
+        lb.appendChild(el('span','where ' + wi.cls, wi.label));
+        lb.appendChild(el('span', null, c.l + (c.only && !mode() ? (c.only === 'cross' ? '  (cross-tenant only)' : '  (hybrid only)') : '')));
+        var cb = el('button','ghost','copy');
+        cb.addEventListener('click', function(){ copy(text, cb); });
+        lb.appendChild(cb);
+        box.appendChild(lb);
+        var p = el('pre'); p.appendChild(renderCode(text));
+        box.appendChild(p);
+        cc.appendChild(box);
+      });
+      if(anyHole){
+        var h = el('p','hint','Highlighted placeholders are variables you have not set yet — fill them in at S0 and these rewrite themselves.');
+        h.style.color = 'var(--hole)';
+        var jump = el('button','ghost','Go to S0');
+        jump.style.marginTop = '6px';
+        jump.addEventListener('click', function(){ go(0); });
+        cc.appendChild(h); cc.appendChild(jump);
+      }
+      m.appendChild(cc);
+    }
+
+    if(s.checks){
+      var kc = el('div','card');
+      kc.appendChild(el('h3', null, 'Confirm'));
+      s.checks.forEach(function(txt, i){
+        var lab = el('label','chk');
+        var box = el('input'); box.type='checkbox';
+        box.checked = !!d.checks[i];
+        box.addEventListener('change', function(){ d.checks[i] = box.checked; save(); });
+        lab.appendChild(box);
+        lab.appendChild(el('span', null, txt));
+        kc.appendChild(lab);
+      });
+      m.appendChild(kc);
+    }
+
+    if(s.pass){
+      var pc = el('div','pass');
+      pc.appendChild(el('b', null, 'Passing result: '));
+      pc.appendChild(document.createTextNode(s.pass));
+      m.appendChild(pc);
+    }
+
+    if(s.stops){
+      s.stops.forEach(function(txt, i){
+        var sc = el('div','stop');
+        var h2 = el('div');
+        h2.appendChild(el('b', null, 'STOP if '));
+        h2.appendChild(document.createTextNode(txt));
+        sc.appendChild(h2);
+        var lab = el('label');
+        var box = el('input'); box.type='checkbox';
+        box.checked = !!d.stops[i];
+        box.addEventListener('change', function(){ d.stops[i] = box.checked; save(); renderNav(); });
+        lab.appendChild(box);
+        lab.appendChild(el('span', null, 'This fired here — carry it into the findings'));
+        sc.appendChild(lab);
+        m.appendChild(sc);
+      });
+    }
+
+    if(s.prevents) m.appendChild(el('div','prevents','Prevents: ' + s.prevents));
+
+    if(s.capture !== false){
+      var oc = el('div','card');
+      oc.appendChild(el('h3', null, 'Output'));
+      var ta = el('textarea','out');
+      ta.placeholder = 'Paste console output here. It stays on this machine and is included in the export.';
+      ta.value = d.out || '';
+      ta.addEventListener('input', function(){ d.out = ta.value; save(); });
+      oc.appendChild(ta);
+      m.appendChild(oc);
+    }
+
+    var nc = el('div','card');
+    nc.appendChild(el('h3', null, 'Notes'));
+    var nt = el('textarea','note');
+    nt.placeholder = 'What you decided, what you deferred, who you asked.';
+    nt.value = d.note || '';
+    nt.addEventListener('input', function(){ d.note = nt.value; save(); });
+    nc.appendChild(nt);
+    m.appendChild(nc);
+
+    if(d.mark === 'done' && s.capture !== false && !String(d.out || '').trim()){
+      var ne = el('p','hint','Marked Done with no output pasted. The export will say "Done — no evidence recorded".');
+      ne.style.color = 'var(--warn)';
+      m.appendChild(ne);
+    }
+    var mk = el('div','marks');
+    [['done','Done'],['flag','Needs attention'],['skip','Not applicable']].forEach(function(pair){
+      var b = el('button', null, pair[1]);
+      b.setAttribute('aria-pressed', d.mark === pair[0] ? 'true':'false');
+      b.addEventListener('click', function(){
+        d.mark = (d.mark === pair[0]) ? '' : pair[0];
+        save(); renderNav(); renderStep();
+      });
+      mk.appendChild(b);
+    });
+    m.appendChild(mk);
+
+    var n2 = el('div','nav2');
+    var prev = el('button', null, '← Previous');
+    prev.disabled = state.cur === 0;
+    prev.addEventListener('click', function(){ go(state.cur - 1); });
+    var next = el('button','primary','Next →');
+    next.disabled = state.cur === STEPS.length - 1;
+    next.addEventListener('click', function(){ go(state.cur + 1); });
+    n2.appendChild(prev); n2.appendChild(next);
+    n2.appendChild(el('span','grow'));
+    var link = el('a','ref','Full text: 00-discovery-checklist.md');
+    link.href = '00-discovery-checklist.md';
+    n2.appendChild(link);
+    m.appendChild(n2);
+
+    window.scrollTo(0,0);
+  }
+
+  function go(i){
+    if(i < 0 || i >= STEPS.length) return;
+    state.cur = i; save(); renderNav(); renderStep();
+  }
+
+  // --- export --------------------------------------------------------------
+  function buildReport(){
+    var L = [], now = new Date().toISOString().replace('T',' ').slice(0,16);
+    L.push('# Discovery findings');
+    L.push('');
+    L.push('Generated ' + now);
+    L.push('');
+
+    L.push('## Session variables');
+    L.push('');
+    L.push('| Variable | Value |');
+    L.push('|---|---|');
+    VARS.forEach(function(v){
+      var val = (state.vars[v.k] || '').replace(/\n/g,', ').replace(/\|/g,'\\|');
+      var empty = v.allowEmpty && typeof state.vars[v.k] === 'string' ? '_(no prefix)_' : '_(blank)_';
+      L.push('| `{{' + v.k + '}}` ' + v.l.replace(/\|/g,'\\|') + ' | ' + (val || empty) + ' |');
+    });
+    L.push('');
+
+    var scopeStep = STEPS.filter(function(s){ return s.fields; })[0];
+    if(scopeStep){
+      L.push('## Scope statement');
+      L.push('');
+      L.push('| Field | Value |');
+      L.push('|---|---|');
+      scopeStep.fields.forEach(function(f){
+        L.push('| ' + f.l + ' | ' + ((state.scope[f.k]||'').replace(/\|/g,'\\|') || '_(blank)_') + ' |');
+      });
+      L.push('');
+    }
+
+    L.push('## Sign-off');
+    L.push('');
+    L.push('Migration type: ' + (mode() ? APPLIES[mode()] : '_not chosen_'));
+    L.push('');
+    L.push('| # | Applies | Step | Status |');
+    L.push('|---|---|---|---|');
+    STEPS.forEach(function(s){
+      var d = st(s.id);
+      // A Done with nothing pasted is recorded as exactly that. Not a gate:
+      // the report just never claims verification it cannot show.
+      var noEvidence = d.mark === 'done' && s.capture !== false && !String(d.out || '').trim();
+      var mark = noEvidence ? 'Done — **no evidence recorded**'
+               : d.mark === 'done' ? 'Done'
+               : d.mark === 'flag' ? '**NEEDS ATTENTION**'
+               : d.mark === 'skip' ? 'Not applicable'
+               : !applies(s) ? 'Not applicable (' + APPLIES[mode()] + ')'
+               : '_not reached_';
+      L.push('| ' + s.id + ' | ' + APPLIES[s.applies || 'both'] + ' | ' + s.title + ' | ' + mark + ' |');
+    });
+    L.push('');
+
+    var fired = [];
+    STEPS.forEach(function(s){
+      var d = st(s.id);
+      (s.stops||[]).forEach(function(txt,i){
+        if(d.stops[i]) fired.push({id:s.id, title:s.title, txt:txt});
+      });
+    });
+    L.push('## STOP conditions that fired');
+    L.push('');
+    if(fired.length){
+      fired.forEach(function(f){ L.push('- **' + f.id + ' — ' + f.title + '**: ' + f.txt); });
+      L.push('');
+      L.push('Each of these is a specific failure this playbook has already watched happen.');
+    } else { L.push('_None flagged._'); }
+    L.push('');
+
+    L.push('## Detail');
+    L.push('');
+    STEPS.forEach(function(s){
+      var d = st(s.id);
+      var hasAny = d.mark || d.note || d.out ||
+                   Object.keys(d.checks).some(function(k){return d.checks[k];}) ||
+                   Object.keys(d.stops).some(function(k){return d.stops[k];});
+      if(!hasAny) return;
+      L.push('### ' + s.id + ' — ' + s.title);
+      L.push('');
+      if(d.mark) L.push('Status: ' + d.mark);
+      if(s.checks){
+        L.push('');
+        s.checks.forEach(function(t,i){ L.push((d.checks[i] ? '- [x] ' : '- [ ] ') + t); });
+      }
+      if(d.note){ L.push(''); L.push('**Notes**'); L.push(''); L.push(d.note); }
+      if(d.out){ L.push(''); L.push('**Output**'); L.push(''); L.push('```'); L.push(d.out); L.push('```'); }
+      L.push('');
+    });
+
+    var ap = applicable();
+    var done = ap.filter(function(s){ return st(s.id).mark; }).length;
+    L.push('---');
+    L.push('');
+    L.push('Applicable steps addressed: ' + done + ' of ' + ap.length + '. STOP conditions fired: ' + fired.length + '.');
+    L.push('');
+    L.push('Reference: discovery/00-discovery-checklist.md');
+    return L.join('\n');
+  }
+
+  function showExport(){
+    var md = buildReport();
+    var m = document.getElementById('main');
+    m.innerHTML = '';
+    m.appendChild(el('div','eyebrow','Export'));
+    m.appendChild(el('h2', null, 'Discovery findings'));
+    m.appendChild(el('p','intent','Copy this into the project record, or download it. It contains whatever you pasted in, so treat it as client data.'));
+
+    var row = el('div','marks');
+    var cp = el('button','primary','Copy to clipboard');
+    cp.addEventListener('click', function(){ copy(md, cp); });
+    var dl = el('button', null, 'Download .md');
+    dl.addEventListener('click', function(){
+      var blob = new Blob([md], {type:'text/markdown'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'discovery-findings-' + new Date().toISOString().slice(0,10) + '.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    });
+    var bk = el('button','ghost','← Back to checklist');
+    bk.addEventListener('click', function(){ renderStep(); });
+    row.appendChild(cp); row.appendChild(dl); row.appendChild(bk);
+    m.appendChild(row);
+
+    var ta = el('textarea','out');
+    ta.style.minHeight = '60vh';
+    ta.value = md; ta.readOnly = true;
+    m.appendChild(ta);
+    window.scrollTo(0,0);
+  }
+
+  // --- chrome --------------------------------------------------------------
+  document.getElementById('export').addEventListener('click', showExport);
+  document.getElementById('varwarn').addEventListener('click', function(){ go(0); });
+
+  document.getElementById('clear').addEventListener('click', function(){
+    if(!confirm('Clear every variable, note, pasted output and tick from this browser?\n\nThis cannot be undone. Export first if you need the record.')) return;
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    state = { cur:0, byId:{}, scope:{}, vars:{}, stamp:stamp() };
+    VARS.forEach(function(v){ state.vars[v.k] = (v.def || '').replace('{{STAMP}}', state.stamp); });
+    save(); renderNav(); renderStep();
+  });
+
+  document.getElementById('theme').addEventListener('click', function(){
+    var r = document.documentElement, cur = r.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : cur === 'light' ? '' : 'dark';
+    if(next) r.setAttribute('data-theme', next); else r.removeAttribute('data-theme');
+    try{ localStorage.setItem(KEY + '-theme', next); }catch(e){}
+  });
+  try{
+    var th = localStorage.getItem(KEY + '-theme');
+    if(th) document.documentElement.setAttribute('data-theme', th);
+  }catch(e){}
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.matches('input,textarea')) return;
+    if(e.key === 'ArrowRight') go(state.cur + 1);
+    if(e.key === 'ArrowLeft')  go(state.cur - 1);
+  });
+
+  load();
+  renderNav();
+  renderStep();
+})();
+</script>
+</body>
+</html>

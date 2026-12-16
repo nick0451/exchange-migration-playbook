@@ -1,0 +1,55 @@
+﻿# ---------------------------------------------------------------------------
+# NEVER COMMIT. This repository is public.
+# ---------------------------------------------------------------------------
+
+# Filled-in lab config - carries tenant IDs, app IDs, hostnames.
+# Copy lab.config.example.psd1 to lab.config.psd1 and edit that.
+lab/lab.config.psd1
+lab/*.local.psd1
+
+# Credentials and certificates
+*.cred.xml
+*.pfx
+*.cer
+*.p12
+*.key
+
+# Discovery evidence - real client mailbox data, addresses, GUIDs, sign-in history.
+# Blanket rule: this repo ships no CSV/spreadsheet of its own, so none is ever
+# committed. A per-filename list missed nine evidence files on its first real run.
+# Keep engagement evidence OUTSIDE the repo folder entirely; this is the backstop.
+migration-evidence/
+evidence/
+*results*/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+
+# Mail content
+*.pst
+*.ost
+*.msg
+*.eml
+
+# Transcripts and logs
+migration-logs/
+*.transcript
+*.log
+
+# Screenshots and exports from admin portals - these show real tenant names
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.docx
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Exported findings from the interactive checklist - contains pasted client output
+discovery-findings-*.md
