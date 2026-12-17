@@ -633,6 +633,79 @@ disabled in the tenant.
 
 ---
 
+## From hybrid production waves (2026)
+
+Recorded from the first production waves of a hybrid engagement: a hybrid org
+of around a hundred mailboxes across several mail domains, behind an encryption
+gateway. Each entry says whether its cause was **observed** or is **open**.
+
+### F56 — Skipped items park the completion
+
+| | |
+|---|---|
+| **What happens** | `Complete-MigrationBatch` returns normally. Some users finish; others stay `Synced`, and the batch reads `NeedsApproval`. |
+| **Cause (observed)** | Users with `SkippedItemCount` above 0 need per-user approval, and a batch-level complete doesn't release them. A final sync can surface new skipped items and park a user again. |
+| **Evidence** | The skipped kinds were all permissions for principals that no longer resolve: `CorruptFolderACL`, `CorruptMailboxSecurityDescriptor`, `CorruptUserSecurityDescriptor`. On every mailbox checked, the `CorruptMailboxSecurityDescriptor` count equalled the count of raw-SID Full Access entries on-prem. |
+| **Why it is easy** | The monitoring gate passed on "all `Synced`, `FailedCount: 0`". Skipped items are neither failures nor bad items, so nothing stopped the complete. |
+| **Prevented by** | [02 H4.3](../runbooks/02-hybrid-mailbox-move.md#h43--monitor): read the skipped kinds and prove the orphans. [02 H4.4](../runbooks/02-hybrid-mailbox-move.md#h44--complete): approve per user, **then** complete. |
+| **Principle** | Read what was skipped before agreeing to skip it. |
+| **Tell** | A batch at `NeedsApproval` after someone said "complete". |
+
+### F57 — The migration-user view lags the move at completion
+
+| | |
+|---|---|
+| **What happens** | Minutes after the complete, users show `Synced` and the batch `Completing`. Someone re-issues the complete, or re-approves, or starts troubleshooting a user who's about to finish. |
+| **Cause (observed)** | `Get-MigrationUser` and the move request update on different schedules. In the same minute, users shown `Synced` had move statuses of `Completed`, `Cleanup` (99%) and `IncrementalSync` (95%). On a later wave the batch stayed `Completing` for a quarter of an hour; the last user, the largest mailbox, sat at `ContentVerificationFinalSync`. |
+| **Why it is easy** | The batch view is the one on screen, and "still `Synced`" looks like "didn't work". |
+| **Prevented by** | [02 H4.4](../runbooks/02-hybrid-mailbox-move.md#h44--complete): read `Get-MoveRequestStatistics` before intervening. Act only on a suspended or failed state, or no progress for 15–20 minutes. |
+| **Tell** | A second complete issued two minutes after the first. |
+
+### F58 — A completed move request blocks the next move
+
+| | |
+|---|---|
+| **What happens** | A new move for a user fails before it starts. |
+| **Evidence (verbatim)** | `Mailbox '<guid>' has a completed move request associated with it. Before you create a new move request for the mailbox, run the Remove-MoveRequest cmdlet to clear the completed move request.` |
+| **Cause (observed)** | The user had moved before (a pilot, or an offboarding back on-prem) and still carried the finished request. Observed on `New-MoveRequest`; not yet seen on `New-MigrationBatch`. |
+| **Why it is easy** | The earlier move is history to the people involved, but not to the mailbox. |
+| **Prevented by** | [02 H4.1](../runbooks/02-hybrid-mailbox-move.md#h41--batch-csv): list existing requests for wave members, and clear completed ones with `Remove-MoveRequest`, which removes the record only. |
+| **Tell** | A pilot or rollback earlier in the project. |
+
+### F59 — A proxy on a domain the tenant does not accept
+
+| | |
+|---|---|
+| **What happens** | A user fails during initial sync. |
+| **Evidence (verbatim)** | `You can't use the domain <internal domain> because it's not an accepted domain for your organization.` |
+| **What was observed** | Nearly every mailbox carried a proxy on an internal, non-routable domain stamped by address policy. Only a few failed, and **every one that failed had previously been through dual-mailbox remediation**. Users without that history completed in every wave. Removing the address while `EmailAddressPolicyEnabled` was `True` appeared to work, and then the policy stamped it back within minutes. Taking the mailbox off policy, removing the address, confirming it stayed gone, delta-syncing and restarting the user worked, and held through completion. |
+| **Cause** | **Open.** Inferred, not verified: a remediated user's cloud object is handled differently from a normally synced one. Closes when someone compares a failing remediated user's cloud object with a passing one, attribute by attribute. Until then this is a test, not a rule ([F51](#f51--a-remembered-error-attributed-to-the-wrong-cause)). |
+| **Why it is easy** | Most users with the proxy are fine, so it looks harmless. And the first fix, removing the address, looks like it worked. |
+| **Prevented by** | [02 H2.5](../runbooks/02-hybrid-mailbox-move.md#h25--proxies-on-domains-the-tenant-doesnt-accept): list carriers and cross-reference remediation history. [02 H4.3](../runbooks/02-hybrid-mailbox-move.md#a-user-fails-with-not-an-accepted-domain): the per-mailbox fix, policy first. Discovery [D3](../discovery/00-discovery-checklist.md#d3--upn-and-proxy-address-inventory) flags it early. Related: [F13](#f13--routing-address-missing). |
+| **Tell** | A failing user who appears in [runbook 05](../runbooks/05-accidental-mailbox-remediation.md)'s history. |
+
+### F60 — A wave list that arrives as display names
+
+| | |
+|---|---|
+| **What happens** | A list of names becomes a CSV by hand. Some names don't match, and are either dropped or guessed. |
+| **Cause (observed)** | Roughly one name in twelve didn't match the directory exactly: professional suffixes, nicknames, middle initials. Different divisions used different primary domains, so typed addresses were often wrong. |
+| **Why it is easy** | Most names resolve, so the ones that don't look like typos to be fixed by eye. |
+| **Prevented by** | [02 H2.0](../runbooks/02-hybrid-mailbox-move.md#h20--build-the-wave-file-from-the-directory-not-from-a-list-of-names): resolve every name against the directory, print `NOT FOUND` and `AMBIGUOUS` rows instead of dropping them, and require exactly one `MailUser` per row. |
+| **Tell** | A wave CSV with fewer rows than the list it came from. |
+
+### F61 — A rollback verified by plan, not by object
+
+| | |
+|---|---|
+| **What happens** | A pilot is rolled back on-prem. One user is handled by a condition ("if the move completed, offboard; otherwise remove the request") that nobody reads. The user stays a cloud mailbox. |
+| **Cause (observed)** | That user's move was the one lagging during the pilot, so everyone carried "probably still on-prem" forward. |
+| **Why it is dangerous here** | Weeks later the user has client and phone problems nobody can explain, and the project can't answer "has this user been migrated?". |
+| **Prevented by** | [02 H5.5](../runbooks/02-hybrid-mailbox-move.md#h55--where-every-user-actually-is): after any rollback or partial wave, read each user's real location on both sides. Same principle as [F3](#f3--split-brain-misidentification). |
+| **Tell** | A rollback list with "if" beside a name. |
+
+---
+
 ## Adding to this catalog
 
 When a project hits a failure that is not here, add it before the project closes —

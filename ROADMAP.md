@@ -21,7 +21,7 @@ stopped**. Describe the shape of the environment, never the client. See
 | [Mock test harness](tests/) | **Passing** | 71 assertions across the discovery scripts. No tenant needed |
 | [Know your objects](discovery/know-your-objects.md) | Written, not field-verified | |
 | [01 Cross-tenant move](runbooks/01-cross-tenant-mailbox-migration.md) | Written, not field-verified | Needs the cross-tenant migration add-on and two tenants |
-| [02 Hybrid move](runbooks/02-hybrid-mailbox-move.md) | Written, not field-verified | |
+| [02 Hybrid move](runbooks/02-hybrid-mailbox-move.md) | **Field-run (hybrid, first production waves)** | H4.1–H4.4 and H5.1–H5.2 run across three production waves; field findings merged as F56–F61. H0–H3 and H6 not yet run from this document |
 | [03 Identity / UPN cutover](runbooks/03-identity-upn-cutover.md) | Written, not field-verified | |
 | [04 Deactivation & clear](runbooks/04-mailbox-deactivation-and-clear.md) | Written, not field-verified | |
 | [05 Accidental-mailbox remediation](runbooks/05-accidental-mailbox-remediation.md) | Written, not field-verified | |
@@ -74,6 +74,11 @@ and then misread or silently dropped.
 
 ## Later
 
+- **`Get-UpnInventory.ps1` flags unaccepted-domain proxies itself**, with an
+  `UnacceptedProxy` column. The checklist does it by hand today (F59).
+- **A wave-tracking sheet** fed by H5.5's location read, so "has this user moved?"
+  has one authoritative answer (F61).
+
 - **HTML-6 — attach the CSV each step produced.** The page records a digest
   (name, size, hash, row count, headers) and evaluates the step's STOP rule
   against it, which turns a claimed pass into a computed one. Unparseable must
@@ -101,5 +106,6 @@ and then misread or silently dropped.
 | OPEN-2 | The exact error and originating cmdlet behind [F41](reference/failure-catalog.md) | `Get-MigrationUser -BatchId <x> \| Get-MigrationUserStatistics \| Format-List ErrorSummary`. Until it's captured, F41 stays a test, not a rule |
 | OPEN-3 | Does one Entra ID P1 seat enable `signInActivity` tenant-wide, or only for licensed users? | Decides the licensing floor in [tests/tenant-setup.md](tests/tenant-setup.md) |
 | OPEN-4 | Current SKU part number for the cross-tenant add-on | Deliberately not hardcoded. See [L1](reference/licensing.md) |
+| OPEN-9 | Why do only users with a prior dual-mailbox remediation fail on an unaccepted-domain proxy ([F59](reference/failure-catalog.md#f59--a-proxy-on-a-domain-the-tenant-does-not-accept))? | Compare a failing remediated user's cloud object with a passing user's, attribute by attribute. Until then, F59 is a test, not a STOP |
 | OPEN-5 | Does `Get-InboundConnector` support `-IncludeTestModeConnectors`, and in which module version? | `Get-Help Get-InboundConnector -Parameter *` on a live tenant |
 | — | `New-MigrationEndpoint` / `New-MigrationBatch` parameter sets in runbook 01 (X1.5, X3.3) | Confirm against a current tenant |

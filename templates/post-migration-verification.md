@@ -244,6 +244,8 @@ everything."
 | V6.5 | Calendar items and recurring meetings present | ☐ |
 | V6.6 | Contacts present | ☐ |
 | V6.7 | Rules present, or the user has been told they need rebuilding | ☐ |
+| V6.8 | MDM-managed devices: the **applied** policy and its version number read **on a device**, not in the console ([why](../reference/post-move-client-issues.md#mdm-policy-changes-that-dont-reach-the-device)) | ☐ |
+| V6.9 | Desktop Office signs in once and stops prompting. If not, see [the sign-in loop fix](../reference/post-move-client-issues.md#desktop-office-keeps-asking-the-user-to-sign-in) | ☐ |
 
 ```powershell
 # [READ] Calendar and contacts, server-side.

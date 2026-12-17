@@ -113,6 +113,9 @@ Each one looks like a fix and has caused real damage:
 - **Turn off directory sync, or the sync scheduler**, to stop something being
   overwritten. It stops everything else too.
 - **Re-run a move or batch that failed** before you know why it failed.
+- **Re-issue a complete, or re-approve**, because a user still shows `Synced`
+  a few minutes later. Read `Get-MoveRequestStatistics` first. The batch view
+  lags the move ([F57](failure-catalog.md#f57--the-migration-user-view-lags-the-move-at-completion)).
 - **Commit with `--no-verify`** to get past the anonymity gate.
 
 ---

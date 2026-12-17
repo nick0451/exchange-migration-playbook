@@ -14,8 +14,9 @@ Mail routing (MX, SPF, DKIM, DMARC, connectors, transport rules) is
 know PowerShell basics, you can follow any page here top to bottom without
 having been in the design meeting.
 
-**Status:** published checklist-first. Discovery has been run once on a live
-hybrid engagement; the runbooks are written but not yet field-verified.
+**Status:** published checklist-first. Discovery has been run on a live hybrid
+engagement, and runbook 02's move and verify phases have been run across live
+production waves. The other runbooks are written but not yet field-verified.
 [ROADMAP.md](ROADMAP.md) shows the maturity of each piece and what's next.
 
 ---

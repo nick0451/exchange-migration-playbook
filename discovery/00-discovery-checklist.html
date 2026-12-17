@@ -251,7 +251,8 @@
         "Someone is named to accept risk for tenant-level changes",
         "Post-cutover disposition of every source domain is recorded (move / park / retire, with date)",
         "Who holds any third-party mail gateway login is known, and the login has been tested",
-        "Who controls public DNS for every domain in scope is known"
+        "Who controls public DNS for every domain in scope is known",
+        "The expiry date and named owner of every third-party add-on licence or trial in the mail path is recorded. A lapsed one can reject mail"
       ]
     },
     {
@@ -494,9 +495,13 @@
           "l": "Missing routing address",
           "wh": "onprem",
           "c": "Import-Csv '{{EVID}}\\upn-inventory-Src.csv' | Where-Object { $_.EmailAddresses -notmatch [regex]::Escape('{{TDD}}') } | Select-Object DisplayName, UserPrincipalName, PrimarySmtpAddress | Tee-Object -Variable missing | Export-Csv '{{EVID}}\\missing-routing-address.csv' -NoTypeInformation; \"Missing routing address: {0}\" -f @($missing).Count"
+        },
+        {
+          "l": "Proxies on domains the tenant doesn't accept (Exchange Online; on a hybrid, copy the on-prem CSV here first). Record, don't STOP",
+          "c": "$accepted = @((Get-AcceptedDomain).DomainName); Import-Csv '{{EVID}}\\upn-inventory-Src.csv' | ForEach-Object { $r = $_; $bad = @($r.EmailAddresses -split ';' | Where-Object { $_ -match '^smtp:' -and ($_ -replace '^smtp:[^@]*@','') -notin $accepted }); if ($bad) { [pscustomobject]@{ DisplayName = $r.DisplayName; Unaccepted = $bad -join ';' } } } | Tee-Object -Variable unacc | Export-Csv '{{EVID}}\\unaccepted-proxies.csv' -NoTypeInformation; \"Carrying an unaccepted-domain proxy: {0}\" -f @($unacc).Count"
         }
       ],
-      "pass": "Multi-primary query returns nothing. Missing routing address is 0 for a hybrid move.",
+      "pass": "Multi-primary query returns nothing. Missing routing address is 0 for a hybrid move. Unaccepted-domain proxies counted and recorded. Not a STOP: in the field, only users with a prior dual-mailbox remediation failed on them (cause unproven).",
       "stops": [
         "Missing routing address is non-zero and the move is hybrid. Those mailboxes will move and then fail to complete, or complete and stop receiving mail. Fix the email address policy first.",
         "PrimarySmtpCount is not 1 on any object. Exchange refuses to edit these through Set-Mailbox.",

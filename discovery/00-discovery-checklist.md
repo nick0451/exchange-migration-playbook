@@ -98,6 +98,7 @@ interactive checklist's setup step:
 - [ ] Post-cutover disposition of every source domain (move / park / retire, with date)
 - [ ] Who holds the login for any third-party mail gateway, and that the login has been tested
 - [ ] Who controls public DNS for every domain in scope
+- [ ] The expiry date and named owner of every third-party add-on licence or trial that sits in the mail path. A lapsed one can reject mail (observed). The detail belongs in the client's routing document, not here
 
 **STOP if** the in-scope list is "everyone" or unknown. You can't verify a move
 you can't enumerate.
@@ -624,6 +625,20 @@ $TargetDomain = 'contoso.mail.onmicrosoft.com'; Import-Csv "$Evidence\upn-invent
 **STOP if** non-zero and the move is hybrid. Those mailboxes will move and then
 fail to complete, or complete and stop receiving mail. Fix the email address
 policy first — runbook 02, step H2.
+
+`[READ]` Proxies on domains the **tenant** doesn't accept. Run it in Exchange
+Online. On a hybrid, copy the on-prem CSV to the workstation first:
+
+```powershell
+$accepted = @((Get-AcceptedDomain).DomainName); Import-Csv "$Evidence\upn-inventory-Src.csv" | ForEach-Object { $r = $_; $bad = @($r.EmailAddresses -split ';' | Where-Object { $_ -match '^smtp:' -and ($_ -replace '^smtp:[^@]*@','') -notin $accepted }); if ($bad) { [pscustomobject]@{ DisplayName = $r.DisplayName; Unaccepted = $bad -join ';' } } } | Tee-Object -Variable unacc | Export-Csv "$Evidence\unaccepted-proxies.csv" -NoTypeInformation; "Carrying an unaccepted-domain proxy: {0}" -f @($unacc).Count
+```
+
+**Passing result:** a count you've recorded. **Not a STOP.** In the field, most
+users carrying such a proxy moved normally. The ones that failed had all been
+through dual-mailbox remediation before, so cross-reference this list with
+remediation history. The cause isn't proven. See
+[F59](../reference/failure-catalog.md#f59--a-proxy-on-a-domain-the-tenant-does-not-accept)
+and runbook 02 H2.5.
 
 ### D3a — RemoteRoutingAddress audit (already-migrated users)
 

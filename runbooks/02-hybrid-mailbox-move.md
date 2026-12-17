@@ -11,6 +11,7 @@ configuration.**
 | **Licensing** | [L6](../reference/licensing.md#l6--provisioning-latency-is-not-failure), [L7](../reference/licensing.md#l7--entitlements-that-are-easy-to-miss) |
 | **Second person** | Required for the irreversible steps. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person) |
 | **Out of scope** | Connectors, transport rules, MX/DNS, DMARC — client-specific by design |
+| **Field status** | H4.1–H4.4 and H5.1–H5.2 have been run on a live hybrid engagement, across three production waves. H0–H3 and H6 have not yet been run from this document |
 
 ---
 
@@ -146,6 +147,47 @@ Get-OrganizationRelationship       | Select-Object Name, DomainNames, Enabled, M
 
 **Do not skip this. Do not sample it. Check every mailbox in the wave.**
 
+### H2.0 — Build the wave file from the directory, not from a list of names
+
+Wave lists usually arrive as display names. In the field, roughly one name in
+twelve didn't match the directory exactly, because of professional suffixes,
+nicknames and middle initials. Users in different divisions were also on
+different primary domains, so a typed address is wrong more often than a
+looked-up one.
+
+`[READ]` In Exchange Online. Put the names one per line in `wave1-names.txt`:
+
+```powershell
+$names = Get-Content "$Evidence\wave1-names.txt" | Where-Object { $_.Trim() }
+$resolved = foreach ($n in $names) {
+    $f = $n.Trim() -replace "'", "''"
+    $r = @(Get-EXORecipient -Filter "DisplayName -like '$f*'" -ResultSize 10)
+    if ($r.Count -eq 1) {
+        [pscustomobject]@{ Requested = $n; DisplayName = $r[0].DisplayName; PrimarySmtpAddress = [string]$r[0].PrimarySmtpAddress; RecipientTypeDetails = $r[0].RecipientTypeDetails; Result = 'OK' }
+    } else {
+        [pscustomobject]@{ Requested = $n; DisplayName = ($r.DisplayName -join ' | '); PrimarySmtpAddress = ''; RecipientTypeDetails = ''; Result = $(if ($r.Count) { "AMBIGUOUS ($($r.Count))" } else { 'NOT FOUND' }) }
+    }
+}
+$resolved | Format-Table Requested, DisplayName, RecipientTypeDetails, Result -AutoSize
+```
+
+**Passing result:** every row `OK`, and every `RecipientTypeDetails` is
+`MailUser`. Before a hybrid move, that's the synced cloud object of an on-prem
+mailbox.
+
+**STOP if** any row is `NOT FOUND` or `AMBIGUOUS`. Resolve it with whoever sent
+the list, by full name or address. Don't guess. **STOP if** any row resolves to
+`UserMailbox`. That person already has a cloud mailbox; see H5.5 and
+[runbook 05](05-accidental-mailbox-remediation.md).
+
+`[WRITE — local file only]` Only once every row is `OK`:
+
+```powershell
+$resolved | Select-Object DisplayName, PrimarySmtpAddress | Export-Csv "$Evidence\wave1-mailboxes.csv" -NoTypeInformation
+```
+
+*Prevents: a wave that silently drops the names that didn't match, or moves the wrong person with a similar name. See [F60](../reference/failure-catalog.md#f60--a-wave-list-that-arrives-as-display-names).*
+
 ### H2.1 — Is the address policy stamping it?
 
 `[READ]` On-prem:
@@ -266,6 +308,39 @@ Get-MailUser -Identity 'user@contoso.com' |
 Wait a cycle and re-read — do **not** start the batch. A batch started against a
 stale cloud object fails in a way that looks like a plumbing problem.
 
+### H2.5 — Proxies on domains the tenant doesn't accept
+
+Address policies often stamp a proxy on an internal, non-routable domain. Most
+users carrying one move normally. Some fail at initial sync with:
+
+> `You can't use the domain <domain> because it's not an accepted domain for your organization.`
+
+`[READ]` Which users in the wave carry such a proxy. Run it where both sessions
+are loaded: accepted domains come from **Exchange Online**, and mailboxes from
+**on-prem**:
+
+```powershell
+$accepted = @((Get-AcceptedDomain).DomainName)
+$unaccepted = foreach ($row in $wave) {
+    $m = Get-OnPremMailbox -Identity $row.PrimarySmtpAddress
+    $bad = @($m.EmailAddresses | ForEach-Object { "$_" } | Where-Object { $_ -match '^smtp:' -and ($_ -replace '^smtp:[^@]*@','') -notin $accepted })
+    if ($bad) { [pscustomobject]@{ DisplayName = $m.DisplayName; PrimarySmtpAddress = [string]$m.PrimarySmtpAddress; PolicyEnabled = $m.EmailAddressPolicyEnabled; Unaccepted = $bad -join ';' } }
+}
+$unaccepted | Export-Csv "$Evidence\unaccepted-proxies.csv" -NoTypeInformation
+$unaccepted | Format-Table DisplayName, PolicyEnabled, Unaccepted -AutoSize
+```
+
+**Passing result:** a list you have recorded. This is **not a STOP**.
+
+**What was observed, and what wasn't proven:** in the field, nearly every
+mailbox carried such a proxy, and only a few failed. Every one that failed had
+previously been through dual-mailbox remediation
+([runbook 05](05-accidental-mailbox-remediation.md)). Users without that history
+completed in every wave. **The cause isn't proven.** Cross-reference this list
+with remediation history, and expect failures there, but don't pre-emptively
+change everyone. The fix is per mailbox, and only if the user fails: H4.3. See
+[F59](../reference/failure-catalog.md#f59--a-proxy-on-a-domain-the-tenant-does-not-accept).
+
 ---
 
 ## Phase H3 — Licensing, and the same gate as cross-tenant
@@ -329,6 +404,33 @@ Get-Content $batchCsv -TotalCount 3
 **Passing result:** header `"EmailAddress"`, rows are on-prem primary SMTP
 addresses.
 
+`[READ]` In Exchange Online: leftover **completed** move requests. A user moved
+earlier (a pilot, or offboarded back on-prem) still carries the finished
+request, and a new move for them fails with:
+
+> `Mailbox '<guid>' has a completed move request associated with it. Before you create a new move request for the mailbox, run the Remove-MoveRequest cmdlet to clear the completed move request.`
+
+```powershell
+@(foreach ($a in $wave.PrimarySmtpAddress) { $r = Get-MoveRequest -Identity $a -ErrorAction SilentlyContinue; if ($r) { $s = Get-MoveRequestStatistics -Identity $a; [pscustomobject]@{ User = $a; Status = $r.Status; Direction = $s.Direction; CompletionTimestamp = $s.CompletionTimestamp } } }) | Format-Table -AutoSize
+```
+
+**Passing result:** nothing returned. Any row is an existing request for a wave member: `Completed` ones block the new move.
+
+`[WRITE]` For each wave member listed. This clears the **request record** only,
+not the mailbox:
+
+```powershell
+Remove-MoveRequest -Identity 'user@contoso.com' -WhatIf
+Remove-MoveRequest -Identity 'user@contoso.com'
+```
+
+**STOP if** a listed user's `Direction` is `Push` (offboarded back on-prem) and
+you didn't know they had been moved before. Confirm where their mailbox
+actually is (H5.5) before moving them again.
+
+*Observed on `New-MoveRequest`. Not yet observed on `New-MigrationBatch`, but
+expect the same. See [F58](../reference/failure-catalog.md#f58--a-completed-move-request-blocks-the-next-move).*
+
 ### H4.2 — Create and start
 
 `[WRITE]` In Exchange Online:
@@ -369,6 +471,18 @@ New-MoveRequest -Identity 'user@contoso.com' `
 `-SuspendWhenReadyToComplete` syncs the data but holds at 95%, so completion is a
 decision you make inside the window rather than something that happens to you.
 
+> **Staging more batches adds queue, not speed.** The migration endpoint caps
+> concurrent moves (`MaxConcurrentMigrations`; the default observed was 20).
+> Users beyond the cap queue and start as slots free up. In the field, a few
+> dozen mailboxes of several GB each took most of a working day to initially
+> sync through one on-prem server. Stage early and let the queue run
+> overnight. Size each day's **completions** by the per-user follow-up work
+> (H5, client issues), not by sync time.
+>
+> ```powershell
+> Get-MigrationEndpoint -Identity 'OnPrem-Hybrid' | Format-List MaxConcurrentMigrations, MaxConcurrentIncrementalSyncs   # [READ]
+> ```
+
 ### H4.3 — Monitor
 
 `[READ]`
@@ -387,7 +501,79 @@ Get-MoveRequest | Get-MoveRequestStatistics |
     Format-Table -AutoSize
 ```
 
-**Passing result:** all users `Synced`, `FailedCount: 0`.
+**Passing result:** all users `Synced`, `FailedCount: 0`, **and** skipped items
+read and dispositioned (below).
+
+#### Skipped items: read them before you agree to skip them
+
+Users with `SkippedItemCount` above 0 need **per-user approval**. A batch-level
+complete does **not** release them. They stay `Synced`, and the batch reads
+`NeedsApproval`. Skipped items are neither failures nor bad items, so the
+passing result above doesn't catch them.
+
+`[READ]` What kind of items were skipped, per user:
+
+```powershell
+Get-MigrationUser -BatchId 'HybridWave1' | Where-Object { $_.SkippedItemCount -gt 0 } | ForEach-Object { $id = $_.Identity; Get-MigrationUserStatistics -Identity $id -IncludeSkippedItems | Select-Object -ExpandProperty SkippedItems | Group-Object Kind | ForEach-Object { [pscustomobject]@{ User = $id; Kind = $_.Name; Count = $_.Count } } } | Tee-Object -Variable skipped | Format-Table -AutoSize
+```
+
+**Passing result:** only permission kinds. The kinds observed in the field were
+`CorruptFolderACL`, `CorruptMailboxSecurityDescriptor` and
+`CorruptUserSecurityDescriptor`. All were permissions for principals that no
+longer resolve.
+
+**STOP if** any other kind appears. Those are **items**, not permissions. Treat
+them as bad items: list them, and disclose them to the client before
+completion.
+
+`[READ]` On-prem: prove the mailbox-level entries are orphans:
+
+```powershell
+Get-OnPremMailboxPermission -Identity 'user@contoso.com' | Where-Object { -not $_.IsInherited -and $_.User -notlike 'NT AUTHORITY\*' } | Select-Object User, AccessRights
+```
+
+**Passing result:** the skipped permission entries are raw SIDs (`S-1-5-21-…`).
+In the field, the count of `CorruptMailboxSecurityDescriptor` entries equalled
+the count of raw-SID Full Access entries on every mailbox checked.
+
+**STOP if** a **named** principal appears where you expected only SIDs. That's a
+live grant, not an orphan. Record it and re-grant it at
+[verification V5](../templates/post-migration-verification.md#v5--permissions-and-delegation)
+before you approve.
+
+The approval itself is at H4.4. See
+[F56](../reference/failure-catalog.md#f56--skipped-items-park-the-completion).
+
+#### A user fails with "not an accepted domain"
+
+This is the H2.5 condition. Observed fix, per mailbox, **only for users who
+failed**:
+
+```powershell
+# [WRITE] On-prem. Takes this one mailbox off its address policy, so it no longer
+# receives policy-driven address changes. Record it in the change log.
+Set-OnPremMailbox -Identity 'user@contoso.com' -EmailAddressPolicyEnabled $false -WhatIf
+Set-OnPremMailbox -Identity 'user@contoso.com' -EmailAddresses @{ remove = 'smtp:user@internal.example' } -WhatIf
+```
+
+Re-run both without `-WhatIf`. **Policy first, then the address.** Removing the
+address while `EmailAddressPolicyEnabled` is `True` appears to work, and then
+the policy stamps it back within minutes.
+
+```powershell
+# [READ] On-prem. Confirm it STAYED gone, a few minutes later:
+Get-OnPremMailbox -Identity 'user@contoso.com' | Select-Object -ExpandProperty EmailAddresses
+```
+
+Then run a delta sync on the sync server (`Start-ADSyncSyncCycle -PolicyType
+Delta`), wait for it to finish, and restart the user:
+
+```powershell
+Start-MigrationUser -Identity 'user@contoso.com'   # [WRITE] Exchange Online
+```
+
+**Observed:** a user fixed this way synced and **completed** normally, so the
+fix holds through completion.
 
 **STOP if** `BadItemsEncountered` is climbing. Read them before deciding anything:
 
@@ -409,12 +595,47 @@ Get-MoveRequestStatistics -Identity 'user@contoso.com' -IncludeReport |
 
 - [ ] Every user `Synced`, `FailedCount: 0`
 - [ ] Bad items read and accepted in writing if non-zero
+- [ ] **Skipped items read at H4.3, and only permission kinds remain**
 - [ ] Cutover window open, change authorization signed
+
+`[WRITE]` **Approve skipped items per user first.** Approval doesn't cut anyone
+over, so it's safe to do ahead of the window:
+
+```powershell
+Set-MigrationUser -Identity 'user@contoso.com' -ApproveSkippedItems -WhatIf
+Set-MigrationUser -Identity 'user@contoso.com' -ApproveSkippedItems
+```
+
+**Order matters:** approve, **then** complete. A batch-level complete doesn't
+release users who still need approval. A final sync can also surface new
+skipped items and park a user again, so re-read H4.3 if anyone stays `Synced`.
 
 ```powershell
 Complete-MigrationBatch -Identity 'HybridWave1' -WhatIf
 Complete-MigrationBatch -Identity 'HybridWave1'
 ```
+
+#### After you issue the complete: read the move, not the batch
+
+For several minutes after completion, `Get-MigrationUser` can still show
+`Synced` for users whose move has finished or is finishing. The two views update
+on different schedules. In the field, the batch stayed `Completing` for a
+quarter of an hour while all but one user were already `Completed`. The last
+one was the wave's largest mailbox.
+
+`[READ]` Before you intervene on any user who looks stuck:
+
+```powershell
+Get-MoveRequestStatistics -Identity 'user@contoso.com' | Select-Object DisplayName, Status, StatusDetail, PercentComplete
+```
+
+These states at completion are normal and need **no action**:
+`IncrementalSync`, `ContentVerificationFinalSync`, `Cleanup`.
+
+**Act only if** `StatusDetail` shows a suspended or failed state, or
+`PercentComplete` has not moved for 15–20 minutes. Otherwise wait. **Don't**
+re-issue the complete or re-approve because nothing changed in two minutes. See
+[F57](../reference/failure-catalog.md#f57--the-migration-user-view-lags-the-move-at-completion).
 
 **What makes this irreversible:** the on-prem mailbox is converted to a remote
 mailbox pointing at Exchange Online. Mail delivery moves to the cloud. Going back
@@ -422,6 +643,19 @@ means an offboarding move — a separate project.
 
 **What must exist first:** a clean `Synced` state and your discovery baseline.
 There is no rollback; there is only not completing a batch that is not clean.
+
+#### After every wave: per-mailbox client controls
+
+`[WRITE]` *Not yet field-run.* A per-mailbox setting, such as one that blocks
+a client, only reaches mailboxes that exist in Exchange Online when it runs. If
+the project applies one, re-apply it to **each wave's** completed users. For
+example (*verify the parameter against current Microsoft documentation*):
+
+```powershell
+Set-CASMailbox -Identity 'user@contoso.com' -OneWinNativeOutlookEnabled $false -WhatIf
+```
+
+See [post-move-client-issues.md](../reference/post-move-client-issues.md).
 
 ---
 
@@ -499,7 +733,37 @@ comparable item count.
 ([L7](../reference/licensing.md#l7--entitlements-that-are-easy-to-miss)) — an
 archive cannot land on a Plan 1 target.
 
-### H5.5 — Full checklist
+### H5.5 — Where every user actually is
+
+**Run this after any rollback, partial wave, or pilot, and before planning the
+next wave.** A rollback list with "if the move completed, offboard; otherwise
+just remove the request" beside a name is a condition somebody has to **read**.
+In the field, nobody did: the user stayed a cloud mailbox for weeks, with
+client problems nobody could explain.
+
+`[READ]` Exchange Online: who actually has a cloud mailbox:
+
+```powershell
+Get-EXOMailbox -ResultSize Unlimited -RecipientTypeDetails UserMailbox,SharedMailbox | Select-Object DisplayName, PrimarySmtpAddress, RecipientTypeDetails | Sort-Object DisplayName
+```
+
+`[READ]` On-prem, per user. `UserMailbox` means the mailbox is on-prem;
+`RemoteUserMailbox` means it's in the cloud:
+
+```powershell
+Get-OnPremRecipient -Identity 'user@contoso.com' | Select-Object Name, RecipientTypeDetails
+```
+
+**Passing result:** each user is exactly one of: on-prem `UserMailbox` with a
+cloud `MailUser`, or on-prem `RemoteUserMailbox` with a cloud `UserMailbox`. It
+matches the project's record of who has moved.
+
+**STOP if** anyone's real location differs from the record. Correct the record
+first, then decide what to do, using
+[know-your-objects.md](../discovery/know-your-objects.md). Never act on the plan's
+version. See [F61](../reference/failure-catalog.md#f61--a-rollback-verified-by-plan-not-by-object).
+
+### H5.6 — Full checklist
 
 Complete [templates/post-migration-verification.md](../templates/post-migration-verification.md).
 
@@ -536,3 +800,10 @@ immediate and specific, the answer is no.
 | Primary SMTP changed during move | H5.1 — address policy |
 | Archive missing after move | H5.4, [L7](../reference/licensing.md#l7--entitlements-that-are-easy-to-miss) |
 | Bad items climbing | H4.3 — read them, do not raise the limit blindly |
+| Batch says `NeedsApproval`; some users stay `Synced` after complete | H4.3 skipped items, then H4.4 approve per user |
+| User shows `Synced` minutes after complete | H4.4 — read `Get-MoveRequestStatistics` before doing anything |
+| "has a completed move request associated with it" | H4.1 — leftover request |
+| "not an accepted domain for your organization" | H2.5, then H4.3 fix |
+| Wave list names don't resolve | H2.0 |
+| Nobody is sure whether a user moved | H5.5 |
+| Office keeps prompting for sign-in after the move | [post-move-client-issues.md](../reference/post-move-client-issues.md) |
