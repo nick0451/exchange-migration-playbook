@@ -349,6 +349,17 @@ Remove-TgtMailbox -Identity $MergeSourceGuid -PermanentlyDelete -Confirm:$false
 
 ### R6.2 — Stamp the migration attributes
 
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] `$src` was read fresh from the **source** mailbox of this same person, not copied from a CSV or an earlier session
+> - [ ] `$src.ExchangeGuid` matches this person's row in the discovery baseline and D1b's audit. Not another user's
+> - [ ] `$TargetUpn` is the user re-staged at the start of Phase R6, read back as `MailUser`
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* No dry-run exists. A GUID from the wrong person delivers one user's mailbox into another's account at the next move. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
+
 `[WRITE — NO -WhatIf]` Per
 [runbook 01 X2.3](01-cross-tenant-mailbox-migration.md#x23--stamp-the-migration-attributes):
 
@@ -378,6 +389,17 @@ routing address.
 **STOP if** any is `False`. The batch will fail again, for the same reason.
 
 ### R6.3 — Re-license, and watch the gate again
+
+> **`[TWO-PERSON]`** Don't run this step alone. Before Enter is pressed, a second
+> person reads the target and the command on your screen, and checks:
+>
+> - [ ] R6.2's verification printed all four `True`
+> - [ ] `$mailboxSku` and `$migrationSku` are the intended SKUs, read from `Get-MgSubscribedSku`, not typed from memory
+> - [ ] No group-based assignment still targets this user, so it can't re-provision a mailbox ([L3](../reference/licensing.md#l3--group-based-licensing-does-not-release-at-the-user-level))
+>
+> They initial the step in section 11 of the
+> [change authorization](../templates/change-authorization.md#two-person-checks).
+> *Why:* Licensing can't be dry-run. If anything re-provisions a mailbox here, you're back at the start of this runbook. See [escalation.md](../reference/escalation.md#steps-that-need-a-second-person).
 
 `[WRITE — NO -WhatIf]`
 

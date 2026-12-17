@@ -85,6 +85,8 @@ command **before** you press Enter, and initials the
 | [04 Phase C4 — Soft-delete](../runbooks/04-mailbox-deactivation-and-clear.md#phase-c4--soft-delete) | **Recoverable only within the retention window** |
 | [04 Phase C5 — Purge](../runbooks/04-mailbox-deactivation-and-clear.md#phase-c5--purge-only-when-the-identity-must-be-reusable) | **No recovery, by anyone, including Microsoft** |
 | [05 R5.1 — Remove the licence](../runbooks/05-accidental-mailbox-remediation.md#r51--remove-the-license) | No dry-run. Do it on the wrong one of two look-alike mailboxes, and you've cleared the real one |
+| [05 R6.2 — Stamp the migration attributes](../runbooks/05-accidental-mailbox-remediation.md#r62--stamp-the-migration-attributes) | No dry-run. A GUID from the wrong person sends one mailbox into another person's account |
+| [05 R6.3 — Re-license](../runbooks/05-accidental-mailbox-remediation.md#r63--re-license-and-watch-the-gate-again) | No dry-run. A group assignment can re-provision the mailbox you just cleared |
 | [05 "proxy address already in use"](../runbooks/05-accidental-mailbox-remediation.md#if-this-fails-with-proxy-address-already-in-use) | Option A is **irreversible**. It needs written authorization, not just a second person |
 
 Runbooks 04 and 05 as a whole should not be run alone by anyone new to them.
