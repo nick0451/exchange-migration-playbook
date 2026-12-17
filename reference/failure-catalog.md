@@ -635,9 +635,8 @@ disabled in the tenant.
 
 ## From hybrid production waves (2026)
 
-Recorded from the first production waves of a hybrid engagement: a hybrid org
-of around a hundred mailboxes across several mail domains, behind an encryption
-gateway. Each entry says whether its cause was **observed** or is **open**.
+Recorded from the production waves of a hybrid engagement. Each entry says
+whether its cause was **observed** or is **open**.
 
 ### F56 — Skipped items park the completion
 

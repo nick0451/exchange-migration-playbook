@@ -30,7 +30,7 @@ structurally impossible next time.
 ## Anonymity — non-negotiable
 **No client, employer, individual, tenant or domain is named anywhere in this
 repository.** Lessons are recorded by the *shape* of the engagement — "a
-three-domain consolidation", "a hybrid org behind an encryption gateway" — never
+three-domain consolidation", "a hybrid engagement" — never
 by who it was. Sample data uses `contoso.com` / `example.com`. Paths use
 `$HOME` or `$env:LOCALAPPDATA`, never a real user profile.
 

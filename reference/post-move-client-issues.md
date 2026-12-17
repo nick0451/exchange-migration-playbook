@@ -7,9 +7,7 @@ in the runbooks. These are the client- and device-side problems that become the
 service desk's first day after each wave. Every entry says what was **observed**
 and what wasn't tested.
 
-Recorded from production waves of a hybrid engagement: domain-joined PCs (not
-Entra-joined), a third-party MDM with a containerised mail client, and a
-third-party signature service.
+Recorded from the production waves of a hybrid engagement.
 
 ---
 
@@ -17,6 +15,9 @@ third-party signature service.
 
 **Symptom:** after the move, Office apps prompt for sign-in again and again.
 Signing in through a browser works. Licence, password and UPN are all correct.
+
+**Seen on:** domain-joined PCs, not Entra-joined. Device registration state is
+part of the fix.
 
 **What fixed it (observed),** in this order. The problem was resolved after
 part 2. Part 2 on its own wasn't tested, so do both, in order.
@@ -80,7 +81,7 @@ event log that name a Bing resource come from Windows Search. Ignore them.
 
 ## MDM policy changes that don't reach the device
 
-**Observed, third-party MDM with a containerised mail client:**
+**Observed, with a third-party MDM:**
 
 - **A policy set at the wrong level.** A change made at user level was recorded
   and never applied, because the devices had a direct policy assignment, which

@@ -120,8 +120,8 @@ Microsoft documentation*, do that rather than trusting this file.
 Field reports are the most valuable contribution: a step that was unclear,
 ran on the wrong side, or passed when it should have stopped.
 
-**Anonymity is non-negotiable.** Describe environments by shape ("a hybrid org
-of several dozen mailboxes behind an encryption gateway"), never by name. No
+**Anonymity is non-negotiable.** Describe environments by shape ("a hybrid
+engagement", "a three-domain consolidation"), never by name. No
 client, employer, person, tenant or domain. Sample data uses `contoso.com` /
 `example.com` only. No exact counts that someone could recognise.
 
